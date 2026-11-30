@@ -23,9 +23,10 @@ This project implements and evaluates **Jev-style selective reasoning escalation
 6. [Benchmarks and Datasets](#benchmarks-and-datasets)
 7. [Results](#results)
 8. [Key Findings](#key-findings)
-9. [Next Steps](#next-steps)
-10. [How to Run](#how-to-run)
-11. [File Reference](#file-reference)
+9. [Gate Comparison Experiment](#gate-comparison-experiment)
+10. [Next Steps](#next-steps)
+11. [How to Run](#how-to-run)
+12. [File Reference](#file-reference)
 
 ---
 
@@ -325,6 +326,44 @@ Compared to the team's earlier `top25_finetune` run (352M params, 20.5% of model
 
 ---
 
+## Gate Comparison Experiment
+
+To evaluate whether alternative uncertainty signals can improve the **accuracy–latency Pareto frontier** without retraining the LoRA adapter, `gate_comparison.py` benchmarks five gating strategies on a consistent, frozen data split.
+
+### Consistent Data Split (`splits_gate.json`)
+- **Train**: `500` examples per task across the 4 in-distribution tasks (`sentiment`, `inference`, `science questions`, `general knowledge`; `word math` is strictly held out).
+- **Val / Test**: Deterministic **80% / 20%** split carved from the Hugging Face validation/dev pool for **all 5 tasks** (including `word math`).
+- Saved separately to `data/splits_gate.json` so it does not overwrite `data/splits.json`.
+
+### Gates Evaluated
+All gates are calibrated on the validation set (`--target-accuracy-gap 0.03`) and evaluated online on the test set:
+
+| Gate | Signal | Escalation Rule | Key Intuition |
+| :--- | :--- | :--- | :--- |
+| **`max_prob`** | $\max_k P_k$ | `< τ` | Baseline confidence gate (Shreya's original rule) |
+| **`margin`** | $P_{(1)} - P_{(2)}$ | `< τ` | Catches 2-way splits (e.g. 51%/49%) missed by `max_prob` |
+| **`entropy`** | $-\sum_k P_k \log P_k$ | `> τ` | Captures diffuse multi-option uncertainty |
+| **`combo`** | `max_prob` $\lor$ `entropy` | 2-D grid $(\tau_{\text{mp}}, \tau_H)$ | Jointly covers peak-drop and spread-out uncertainty |
+| **`learned`** | Logistic Regression | $P(\text{rescue}) \geq \tau$ | Predicts whether reasoning will rescue a wrong fast answer using `[max_prob, margin, entropy, hidden_norm, top2_ratio]` |
+
+### Running the Gate Comparison on SLURM
+
+Fast and reasoning passes are computed once and cached under `cache/gate_eval/`, then all five gates are swept in parallel via SLURM dependencies:
+
+```bash
+chmod +x launch_gate_experiments.sh
+./launch_gate_experiments.sh
+```
+
+This submits:
+1. **`jev_setup`** — builds `splits_gate.json` and populates the fast/reasoning inference cache.
+2. **`jev_gate_{max_prob,margin,entropy,combo,learned}`** — 5 parallel jobs (`afterok:setup`), each writing to `metrics/gate_<name>/`.
+3. **`jev_collect`** — merges all per-gate CSVs into `metrics/gate_comparison_all.csv`.
+
+*(Alternatively, run all gates sequentially in one job with `sbatch submit_gate_comparison.slurm`, or directly via `python gate_comparison.py --root ... --adapter checkpoints/lora_adapter`.)*
+
+---
+
 ## Next Steps
 
 ### 1. Dynamic Early Stopping on Reasoning
@@ -345,7 +384,7 @@ Plotting accuracy and escalation rate as a function of τ on the test set (post-
 
 ### Dependencies
 ```bash
-pip install torch transformers peft datasets accelerate pandas numpy
+pip install torch transformers peft datasets accelerate pandas numpy scikit-learn
 ```
 
 ### Smoke Test (~5 minutes, verifies everything works)
@@ -395,22 +434,30 @@ python run_jev_hpc_pipeline.py \
 
 ```
 DL_jev/
-├── run_jev_hpc_pipeline.py      # Complete standalone pipeline (LoRA training + online gated eval)
-├── submit_hpc.slurm             # SLURM batch submission script for HPC cluster
-├── README.md                    # This file
-├── final_table.csv              # Per-task benchmark results table
-├── efficiency.json              # Detailed metrics including gate calibration and overall results
+├── run_jev_hpc_pipeline.py        # Complete standalone pipeline (LoRA training + online gated eval)
+├── submit_hpc.slurm               # SLURM batch submission script for main pipeline
+├── gate_comparison.py             # Multi-gate evaluation script (max_prob, margin, entropy, combo, learned)
+├── launch_gate_experiments.sh     # SLURM dependency-chain launcher for parallel gate experiments
+├── submit_gate_comparison.slurm   # Single-job SLURM script for gate comparison
+├── README.md                      # This file
+├── final_table.csv                # Per-task benchmark results table
+├── efficiency.json                # Detailed metrics including gate calibration and overall results
 └── hpc_efficiency_measurement.py  # Earlier analysis script (reference only, not used in this run)
 
 /scratch/shreya.khanna.ug24/jev_escalation/   (on HPC cluster)
-├── data/splits.json                    # Curated benchmark splits
-├── traces/train_traces.json            # 1,500 teacher reasoning traces
-├── checkpoints/lora_adapter/           # Trained LoRA adapter weights (~70 MB)
-├── cache/eval/val_cache.json           # Validation evaluation results (cached)
-├── cache/eval/test_cache.json          # Test evaluation progress (checkpointed)
+├── data/
+│   ├── splits.json                       # Curated benchmark splits (main pipeline)
+│   └── splits_gate.json                  # Consistent 500-train / 80-20 val-test splits (gate comparison)
+├── traces/train_traces.json              # 1,500 teacher reasoning traces
+├── checkpoints/lora_adapter/             # Trained LoRA adapter weights (~70 MB)
+├── cache/
+│   ├── eval/                             # Main pipeline validation & test caches
+│   └── gate_eval/                        # Cached fast/reasoning passes for gate comparison
 └── metrics/
-    ├── final_table.csv                 # Final benchmark table
-    └── efficiency.json                 # Full metrics JSON
+    ├── final_table.csv                   # Main pipeline per-task table
+    ├── efficiency.json                   # Main pipeline metrics JSON
+    ├── gate_comparison_all.csv           # Merged comparison table across all 5 gates
+    └── gate_<name>/gate_comparison.json  # Per-gate detailed metrics & per-task breakdown
 ```
 
 ---
