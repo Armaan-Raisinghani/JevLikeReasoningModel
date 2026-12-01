@@ -1,0 +1,139 @@
+[setup] Building splits and warming inference cache...
+================================================================================
+JEV GATE COMPARISON EXPERIMENT
+  Root:         /scratch/shreya.khanna.ug24/jev_escalation
+  Base model:   Qwen/Qwen3-1.7B
+  Adapter:      checkpoints/lora_adapter
+  Gates:        ['max_prob']
+  Train/task:   500  (4 tasks, no word math)
+  Test fraction:20% of val/test pool
+  Accuracy gap: 3.00%
+  Device:       CUDA (NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb)
+================================================================================
+
+[Data] Loading existing gate splits from /scratch/shreya.khanna.ug24/jev_escalation/data/splits_gate.json
+[Eval] val=2170, test=540
+[Model] Loading Qwen/Qwen3-1.7B on cuda (dtype=torch.bfloat16)...
+[Model] Attaching LoRA adapter from /scratch/shreya.khanna.ug24/jev_escalation/checkpoints/lora_adapter...
+[Eval] Running val_fast (2170 examples)...
+  val_fast: 25/2170
+  val_fast: 50/2170
+  val_fast: 75/2170
+  val_fast: 100/2170
+  val_fast: 125/2170
+  val_fast: 150/2170
+  val_fast: 175/2170
+  val_fast: 200/2170
+  val_fast: 225/2170
+  val_fast: 250/2170
+  val_fast: 275/2170
+  val_fast: 300/2170
+  val_fast: 325/2170
+  val_fast: 350/2170
+  val_fast: 375/2170
+  val_fast: 400/2170
+  val_fast: 425/2170
+  val_fast: 450/2170
+  val_fast: 475/2170
+  val_fast: 500/2170
+  val_fast: 525/2170
+  val_fast: 550/2170
+  val_fast: 575/2170
+  val_fast: 600/2170
+  val_fast: 625/2170
+  val_fast: 650/2170
+  val_fast: 675/2170
+  val_fast: 700/2170
+  val_fast: 725/2170
+  val_fast: 750/2170
+  val_fast: 775/2170
+  val_fast: 800/2170
+  val_fast: 825/2170
+  val_fast: 850/2170
+  val_fast: 875/2170
+  val_fast: 900/2170
+  val_fast: 925/2170
+  val_fast: 950/2170
+  val_fast: 975/2170
+  val_fast: 1000/2170
+  val_fast: 1025/2170
+  val_fast: 1050/2170
+  val_fast: 1075/2170
+  val_fast: 1100/2170
+  val_fast: 1125/2170
+  val_fast: 1150/2170
+  val_fast: 1175/2170
+  val_fast: 1200/2170
+  val_fast: 1225/2170
+  val_fast: 1250/2170
+  val_fast: 1275/2170
+  val_fast: 1300/2170
+  val_fast: 1325/2170
+  val_fast: 1350/2170
+  val_fast: 1375/2170
+  val_fast: 1400/2170
+  val_fast: 1425/2170
+  val_fast: 1450/2170
+  val_fast: 1475/2170
+  val_fast: 1500/2170
+  val_fast: 1525/2170
+  val_fast: 1550/2170
+  val_fast: 1575/2170
+  val_fast: 1600/2170
+  val_fast: 1625/2170
+  val_fast: 1650/2170
+  val_fast: 1675/2170
+  val_fast: 1700/2170
+  val_fast: 1725/2170
+  val_fast: 1750/2170
+  val_fast: 1775/2170
+  val_fast: 1800/2170
+  val_fast: 1825/2170
+  val_fast: 1850/2170
+  val_fast: 1875/2170
+  val_fast: 1900/2170
+  val_fast: 1925/2170
+  val_fast: 1950/2170
+  val_fast: 1975/2170
+  val_fast: 2000/2170
+  val_fast: 2025/2170
+  val_fast: 2050/2170
+  val_fast: 2075/2170
+  val_fast: 2100/2170
+  val_fast: 2125/2170
+  val_fast: 2150/2170
+  val_fast: 2170/2170
+[Eval] Running val_reason (2170 examples)...
+  val_reason: 25/2170
+  val_reason: 50/2170
+  val_reason: 75/2170
+  val_reason: 100/2170
+  val_reason: 125/2170
+  val_reason: 150/2170
+  val_reason: 175/2170
+  val_reason: 200/2170
+  val_reason: 225/2170
+  val_reason: 250/2170
+  val_reason: 275/2170
+  val_reason: 300/2170
+  val_reason: 325/2170
+  val_reason: 350/2170
+  val_reason: 375/2170
+  val_reason: 400/2170
+  val_reason: 425/2170
+  val_reason: 450/2170
+  val_reason: 475/2170
+  val_reason: 500/2170
+  val_reason: 525/2170
+  val_reason: 550/2170
+  val_reason: 575/2170
+  val_reason: 600/2170
+  val_reason: 625/2170
+  val_reason: 650/2170
+  val_reason: 675/2170
+  val_reason: 700/2170
+  val_reason: 725/2170
+  val_reason: 750/2170
+  val_reason: 775/2170
+  val_reason: 800/2170
+  val_reason: 825/2170

@@ -1,0 +1,2 @@
+gate,accuracy,accuracy_vs_fast,accuracy_vs_reason,avg_latency_s,speedup_vs_reason,escalation_rate,avg_tokens,val_esc_rate,ece,nll,brier
+entropy,0.7207,+0.0279,-0.0112,0.7329,9.22x,0.1043,26.7,0.1023,0.2374,1.4312,0.5035

@@ -1,0 +1,39 @@
+[gate:combo] Starting...
+================================================================================
+JEV GATE COMPARISON EXPERIMENT
+  Root:         /scratch/shreya.khanna.ug24/jev_escalation
+  Base model:   Qwen/Qwen3-1.7B
+  Adapter:      checkpoints/lora_adapter
+  Gates:        ['combo']
+  Train/task:   500  (4 tasks, no word math)
+  Test fraction:20% of val/test pool
+  Accuracy gap: 3.00%
+  Device:       CPU
+================================================================================
+
+[Data] Loading existing gate splits from /scratch/shreya.khanna.ug24/jev_escalation/data/splits_gate.json
+[Eval] val=2170, test=540
+[Cache] Loaded val_fast from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/val_fast.json
+[Cache] Loaded val_reason from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/val_reason.json
+[Cache] Loaded test_fast from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/test_fast.json
+[Cache] Loaded test_reason_tails from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/test_reason_tails.json
+
+[Gates] Calibrating and evaluating gates...
+
+── Gate: combo (max_prob ∨ entropy) ──
+   τ_mp=0.000, τ_H=0.769  val_esc=10.69%
+
+[Results] JSON saved to /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_combo/gate_comparison.json
+
+====================================================================================================
+GATE COMPARISON SUMMARY
+  Baselines — fast_only: acc=0.6927, lat=0.030s  |  always_reason: acc=0.7318, lat=6.755s
+====================================================================================================
+gate   accuracy  accuracy_vs_fast  accuracy_vs_reason  avg_latency_s  speedup_vs_reason  escalation_rate  avg_tokens  val_esc_rate  ece     nll     brier 
+-----  --------  ----------------  ------------------  -------------  -----------------  ---------------  ----------  ------------  ------  ------  ------
+combo  0.7225    +0.0298           -0.0093             0.7579         8.91x              0.1080           27.6        0.1069        0.2372  1.4477  0.5040
+====================================================================================================
+[Results] CSV saved to /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_combo/gate_comparison.csv
+
+[Done]
+[gate:combo] Done. Results in /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_combo/

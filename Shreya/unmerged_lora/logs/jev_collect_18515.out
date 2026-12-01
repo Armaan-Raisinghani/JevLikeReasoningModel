@@ -1,0 +1,21 @@
+============================================================
+ JEV Gate Comparison – Final Results
+============================================================
+
+Merged CSV: /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_comparison_all.csv
+
+gate      accuracy  accuracy_vs_fast  accuracy_vs_reason  avg_latency_s  speedup_vs_reason  escalation_rate  avg_tokens  val_esc_rate  ece     nll     brier
+max_prob  0.7207    +0.0279           -0.0112             0.8328         8.11x              0.1192           30.5        0.1143        0.2428  1.4853  0.5085
+margin    0.7169    +0.0242           -0.0149             0.8082         8.36x              0.1155           29.6        0.1147        0.2455  1.4889  0.5123
+entropy   0.7207    +0.0279           -0.0112             0.7329         9.22x              0.1043           26.7        0.1023        0.2374  1.4312  0.5035
+combo     0.7225    +0.0298           -0.0093             0.7579         8.91x              0.1080           27.6        0.1069        0.2372  1.4477  0.5040
+learned   0.7188    +0.0261           -0.0130             0.6582         10.26x             0.0931           23.8        0.0926        0.2238  1.3108  0.4884
+
+============================================================
+ Individual JSON files:
+  max_prob: /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_max_prob/gate_comparison.json
+  margin: /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_margin/gate_comparison.json
+  entropy: /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_entropy/gate_comparison.json
+  combo: /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_combo/gate_comparison.json
+  learned: /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_learned/gate_comparison.json
+============================================================
