@@ -135,25 +135,69 @@ box(s, 3.7, ly - 0.17, 6.0, 0.34, "Repeat for 5 configurations (A–E) × 5 spli
 txt(s, "Gate: scaled, class-balanced logistic regression on 2,052 fast-pass features (max p, margin, entropy, #options, 2,048-d hidden state), predicting rescue = fast wrong, reasoning right. Control: same protocol on the untuned backbone.", 0.5, ly + 0.28, 12.3, 0.25, { fs: 9, italic: true, color: MUTED });
 
 // ---------------- Row 2: results table for the five experiments ----------------
-const r2 = 3.62;
+const r2 = 3.3;
 txt(s, "The five experiments and their results (5-seed means)", 0.5, r2, 8.4, 0.26, { fs: 12, bold: true, color: HEX.accent1 });
-const H = (t) => hdr(t, { align: "center", fontSize: 9 });
-const c = (t, o = {}) => cell(t, Object.assign({ align: "center", fontSize: 9.5 }, o));
-const rt = [
-  [H("Config"), H("Left out of gate"), H("Left-out task ROC-AUC\nLOTO vs A"), H("p"), H("Left-out acc @ 20%\nLOTO vs A"), H("Word-math\nROC-AUC"), H("Word math at τ*\nacc (escalated)"), H("Result")],
-  [c("A", { bold: true, color: HEX.dk2 }), c("— (sees all 4)"), c("reference", { color: MUTED, italic: true }), c("—"), c("—"), c("0.45"), c("39.0% (41%)"), pill("Reference", "part")],
-  [c("B", { bold: true, color: TEAL_TXT }), c("Sentiment"), c("0.69 vs 0.91"), c("<.001", { bold: true }), c("94.1 vs 94.9"), c("0.46"), c("38.8% (41%)"), pill("Ranking drops", "part")],
-  [c("C", { bold: true, color: TEAL_TXT }), c("Inference"), c("0.62 vs 0.70"), c(".04", { bold: true }), c("57.5 vs 59.8"), c("0.42"), c("26.6% (5%)"), pill("Does not transfer", "no")],
-  [c("D", { bold: true, color: TEAL_TXT }), c("Science"), c("0.79 vs 0.77"), c(".75"), c("85.5 vs 85.1"), c("0.47"), c("34.9% (29%)"), pill("Transfers", "yes")],
-  [c("E", { bold: true, color: TEAL_TXT }), c("Gen. know."), c("0.71 vs 0.67"), c(".12"), c("58.5 vs 58.6"), c("0.51"), c("55.9% (85%)"), pill("Transfers", "yes")],
+// custom-drawn table for full styling control
+const TX = 0.5, TY = r2 + 0.34;
+const cols = [0.6, 1.15, 1.8, 0.6, 1.15, 0.8, 0.95, 1.35];
+const cx = cols.reduce((acc, w, i) => (acc.push(acc[i] + w), acc), [TX]);
+const gH = 0.24, hH = 0.36, rH = 0.37;
+// group headers
+const groupBar = (c0, c1, label, col) => {
+  s.addShape(pres.shapes.RECTANGLE, { x: cx[c0] + 0.03, y: TY, w: cx[c1] - cx[c0] - 0.06, h: gH, fill: { color: col }, line: { color: col } });
+  txt(s, label, cx[c0], TY, cx[c1] - cx[c0], gH, { fs: 8.5, bold: true, color: HEX.lt1, align: "center", valign: "middle" });
+};
+groupBar(2, 5, "LEFT-OUT SEEN TASK", HEX.accent1);
+groupBar(5, 7, "HELD-OUT WORD MATH", HEX.accent2);
+// column header row
+const hy = TY + gH + 0.04;
+s.addShape(pres.shapes.RECTANGLE, { x: TX, y: hy, w: 8.4, h: hH, fill: { color: HEX.dk1 }, line: { color: HEX.dk1 } });
+["Config", "Gate trained\nwithout", "ROC-AUC\n■ A   ■ gate never saw task", "p", "Accuracy @ 20%\nLOTO vs A", "ROC-AUC", "Acc at τ*\n(escalated)", "Result"].forEach((t, i) => {
+  if (i === 2) {
+    s.addText([{ text: "ROC-AUC", options: { bold: true, color: HEX.lt1, breakLine: true } }, { text: "■ ", options: { color: "8FB3DE", fontSize: 8 } }, { text: "saw task  ", options: { color: HEX.lt1, fontSize: 8 } }, { text: "■ ", options: { color: "6FD3C4", fontSize: 8 } }, { text: "left out", options: { color: HEX.lt1, fontSize: 8 } }], { x: cx[i], y: hy, w: cols[i], h: hH, isTextBox: true, margin: 0, fontSize: 9, align: "center", valign: "middle" });
+  } else txt(s, t, cx[i], hy, cols[i], hH, { fs: 9, bold: true, color: HEX.lt1, align: "center", valign: "middle" });
+});
+// rows
+const rows = [
+  { id: "A", out: "nothing (all 4)", a: null, l: null, p: "—", acc: "—", wm: "0.45", wma: "39.0% (41%)", res: "Reference", kind: "ref" },
+  { id: "B", out: "Sentiment", a: 0.907, l: 0.690, p: "<.001", sig: true, acc: "94.1 vs 94.9", wm: "0.46", wma: "38.8% (41%)", res: "Ranking drops", kind: "part" },
+  { id: "C", out: "Inference", a: 0.697, l: 0.620, p: ".04", sig: true, acc: "57.5 vs 59.8", wm: "0.42", wma: "26.6% (5%)", res: "Does not transfer", kind: "no" },
+  { id: "D", out: "Science", a: 0.775, l: 0.786, p: ".75", acc: "85.5 vs 85.1", wm: "0.47", wma: "34.9% (29%)", res: "Transfers", kind: "yes" },
+  { id: "E", out: "General know.", a: 0.670, l: 0.705, p: ".12", acc: "58.5 vs 58.6", wm: "0.51", wma: "55.9% (85%)", res: "Transfers", kind: "yes" },
 ];
-rt[1][7] = cell("Reference", { align: "center", bold: true, color: HEX.dk2, fontSize: 9.5 });
-s.addTable(rt, tblOpts(0.5, r2 + 0.32, 8.4, [0.6, 1.15, 1.35, 0.55, 1.2, 0.85, 1.25, 1.45], [0.46, 0.32, 0.32, 0.32, 0.32, 0.32]));
+const pillStyle = { yes: [HEX.accent1, HEX.lt1], part: [HEX.accent6, HEX.dk1], no: [HEX.accent2, HEX.lt1], ref: [HEX.lt1, HEX.dk2] };
+rows.forEach((r, i) => {
+  const y = hy + hH + i * rH;
+  s.addShape(pres.shapes.RECTANGLE, { x: TX, y, w: 8.4, h: rH, fill: { color: r.kind === "ref" ? "E8EEF5" : (i % 2 ? HEX.lt1 : "F7F9FB") }, line: { color: "E2E8F0", width: 0.5 } });
+  // config badge
+  const bc = r.kind === "ref" ? HEX.dk2 : HEX.accent1;
+  s.addShape(pres.shapes.OVAL, { x: cx[0] + 0.17, y: y + 0.06, w: 0.25, h: 0.25, fill: { color: bc }, line: { color: bc } });
+  txt(s, r.id, cx[0] + 0.17, y + 0.06, 0.25, 0.25, { fs: 9.5, bold: true, color: HEX.lt1, align: "center", valign: "middle" });
+  txt(s, r.out, cx[1] + 0.08, y, cols[1] - 0.1, rH, { fs: 9.5, bold: r.kind !== "ref", color: r.kind === "ref" ? MUTED : HEX.dk1, valign: "middle", italic: r.kind === "ref" });
+  // AUC mini bars (scale 0.5 → 1.0)
+  if (r.a === null) {
+    txt(s, "reference gate", cx[2], y, cols[2], rH, { fs: 9, italic: true, color: MUTED, align: "center", valign: "middle" });
+  } else {
+    const bx = cx[2] + 0.1, bw = 1.15, sc = (v) => bw * (v - 0.5) / 0.5;
+    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.08, w: sc(r.a), h: 0.09, fill: { color: HEX.dk2 }, line: { color: HEX.dk2 } });
+    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.2, w: sc(r.l), h: 0.09, fill: { color: HEX.accent1 }, line: { color: HEX.accent1 } });
+    txt(s, r.a.toFixed(2), bx + bw + 0.04, y + 0.03, 0.45, 0.17, { fs: 8, color: HEX.dk2 });
+    txt(s, r.l.toFixed(2), bx + bw + 0.04, y + 0.17, 0.45, 0.17, { fs: 8, bold: true, color: TEAL_TXT });
+  }
+  txt(s, r.p, cx[3], y, cols[3], rH, { fs: 9.5, bold: !!r.sig, color: r.sig ? CORAL_TXT : MUTED, align: "center", valign: "middle" });
+  txt(s, r.acc, cx[4], y, cols[4], rH, { fs: 9.5, color: r.kind === "ref" ? MUTED : HEX.dk1, align: "center", valign: "middle" });
+  txt(s, r.wm, cx[5], y, cols[5], rH, { fs: 9.5, color: CORAL_TXT, align: "center", valign: "middle" });
+  txt(s, r.wma, cx[6], y, cols[6], rH, { fs: 9.5, color: HEX.dk1, align: "center", valign: "middle" });
+  const [pf, pc] = pillStyle[r.kind];
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: cx[7] + 0.1, y: y + 0.06, w: cols[7] - 0.2, h: 0.25, rectRadius: 0.12, fill: { color: pf }, line: { color: r.kind === "ref" ? HEX.dk2 : pf, width: 1 } });
+  txt(s, r.res, cx[7] + 0.1, y + 0.06, cols[7] - 0.2, 0.25, { fs: 8.5, bold: true, color: pc, align: "center", valign: "middle" });
+});
+const tEnd = hy + hH + rows.length * rH;
 txt(s, [
-  { text: "Word math is never above chance (AUC 0.42–0.51; fast 25.6%, always-reason 60.8%), and E's 55.9% comes from escalating 85% of it. ", options: {} },
+  { text: "Bold p = significant. Word math: no config above chance (fast 25.6%, always-reason 60.8%). ", options: {} },
   { text: "Learned vs confidence (A): ", options: { bold: true } },
   { text: "seen tasks 74.3% at 7.3% escalated vs 74.0% at 17.4%; with word math, confidence wins 71.2% vs 66.1% (seed 2026).", options: {} },
-], 0.5, r2 + 2.45, 8.4, 0.5, { fs: 9, color: HEX.dk1 });
+], 0.5, tEnd + 0.08, 8.4, 0.5, { fs: 9, color: HEX.dk1 });
 
 const cBase = Object.assign({}, chartText, { showTitle: false, catAxisLabelFontSize: 8.5, valAxisLabelFontSize: 8, legendFontSize: 8.5 });
 // multi-seed tau stability
