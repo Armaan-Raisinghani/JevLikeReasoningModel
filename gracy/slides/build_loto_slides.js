@@ -221,25 +221,43 @@ txt(s, [
   { text: "The gate is a cheaper router on familiar task types, but does not transfer to new formats. Next: learned + confidence hybrid.", options: { color: HEX.lt1 } },
 ], 9.17, r3, 3.6, 0.68, { fs: 9, valign: "middle" });
 
-s.addNotes(`[0:00, intro, ~15 s]
-This slide tests one part of our architecture: the learned gate that decides when the model should think before answering. The question is simple. Does that gate still work on a task it was never trained on?
+s.addNotes(`[1 · The problem with the previous experiment, ~35 s]
+In our earlier experiment, we trained a learned gate to decide when the model should stop and reason before answering. It looked promising, but the evaluation had three gaps.
+First, the gate was trained and tested on the same four tasks, so we never knew if it had learned a general rule or just memorised those tasks.
+Second, the model's confidence and the gate were both fitted on the same 600 validation questions, so the same data was reused.
+Third, the threshold was only swept on the test set. We never picked one fairly in advance.
+So we couldn't tell whether the gate really works or just fits the data it was given.
 
-[Flowchart, ~40 s]
-We don't retrain anything. We start from the frozen predictions of our LoRA-tuned Qwen3-1.7B. Then we leave one task out of the gate's training. Config A sees all four seen tasks, and Configs B to E each drop one. Word math is never shown to any gate.
-The remaining validation data is split three ways, and no question is used twice. Thirty per task calibrate the model's confidence. Seventy-five train the gate to spot rescue cases, where the quick answer is wrong but reasoning gets it right. Forty-five choose the threshold. We then test on the left-out task and on word math. We repeat this for all five configurations and five random splits.
+[2 · The intuition, ~25 s]
+Our intuition is this. If the gate has truly learned when reasoning helps, for example "the model is unsure here, and thinking will fix it", then that skill shouldn't depend on the task. It should still work on a task it has never seen.
+So we hide one task from the gate, test it on that task, and keep every step on separate data. If performance holds, the gate generalises. If it drops, it was memorising.
 
-[Table, ~45 s]
-Here are the five experiments. When we leave out science or general knowledge, the gate ranks questions just as well as the gate that saw them. The p-values are 0.75 and 0.12, so there's no real difference, and those tasks transfer.
-Leaving out sentiment hurts the ranking. Leaving out inference breaks transfer, because inference holds almost half of all rescue examples.
-On word math, no configuration beats chance. Config E reaches 56 percent only because it sends 85 percent of the questions to reasoning.
-Against the confidence gate, on familiar tasks our gate matches its accuracy with about 2.4 times fewer reasoning calls. Once word math is included, though, confidence wins.
+[3 · The flowchart, left to right, ~55 s]
+The flowchart shows exactly how we do this.
+Box one: we start from the frozen predictions of our LoRA-tuned Qwen3-1.7B. We don't retrain the model; we only change how the gate is trained and tested.
+Box two: we leave one task out. Config A is our reference and sees all four tasks. Configs B to E each hide one: sentiment, inference, science or general knowledge. Word math is hidden from every gate, as a completely new type of question.
+The next three boxes split the validation data into three separate slices, and no question is used twice.
+The yellow box uses thirty questions per task to calibrate the model's confidence.
+The green box uses seventy-five per task to train the gate on rescue cases, where the quick answer is wrong but reasoning gets it right.
+The pink box uses forty-five per task to choose the threshold: the lowest amount of reasoning that keeps accuracy within three points of always reasoning.
+Then we test on 250 questions from the hidden task and from word math, and compare against Config A, the simple confidence gate, and random chance.
+The arrow looping back means we repeat everything for all five configurations and five different random splits, and test which differences are statistically real.
 
-[Chart and limitations, ~25 s]
-The chart shows how much the chosen threshold moves between random splits, up to 37 points on word math. That's why we compare gates at equal escalation rates instead of trusting one threshold.
-The sentiment and inference drops hold across splits, but our test set is too small to confirm them, and gaps of one or two points are within noise.
+[4 · The results table, ~55 s]
+The table shows the five experiments.
+The bars compare how well the gate ranks rescue cases. Navy is the gate that saw the task, teal is the gate that never saw it.
+For science and general knowledge, the teal bar matches or beats the navy one, with p-values of 0.75 and 0.12, so there is no real difference. The gate transfers to these tasks. That's the green "Transfers" label.
+For sentiment, ranking drops, but accuracy stays at about 94 percent, because the quick answer is already right almost every time.
+For inference, the gate does not transfer. Inference holds almost half of all rescue examples, so without it the gate has too little to learn from and becomes too cautious to reason.
+The orange columns show word math. Every configuration is at or below chance. Config E's 56 percent only comes from sending 85 percent of questions to reasoning.
+Against the confidence gate, on familiar tasks our gate reaches the same accuracy with about 2.4 times fewer reasoning calls. With word math, the confidence gate wins.
 
-[Takeaway, ~10 s]
-So the learned gate is a cheaper router on familiar tasks, but it doesn't carry over to new task formats. Next, we'll pair it with the confidence gate as a fallback.`);
+[5 · Multi-seed chart and limitations, ~25 s]
+On the right, the chart shows how much the chosen threshold changes when we only reshuffle the validation split: up to 37 points on word math. So a single threshold isn't reliable, and we compare gates at equal amounts of reasoning instead.
+One caution: the sentiment and inference drops hold across splits, but our test set is too small to confirm them, and differences of one or two points are within noise.
+
+[6 · Takeaway, ~15 s]
+So this design gives us results we can trust, because nothing overlaps and we check for luck. What it tells us is that the learned gate is a cheaper router on familiar tasks, but it doesn't transfer to new formats. Next, we'll pair it with the confidence gate as a safety net.`);
 
 (async () => {
   await pres.writeFile({ fileName: OUT });
