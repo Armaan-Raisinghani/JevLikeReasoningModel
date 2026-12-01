@@ -67,59 +67,11 @@ In these saved results, reasoning mode has higher accuracy in all five task grou
 
 The saved headline rates report the escalation fraction from a confidence-ranked policy needed to come within one or three accuracy points of the reasoning-only endpoint. Overall, those rates are 0.5000 and 0.3296, respectively. Per-task rates are in [`headline_escalation_rates.json`](results/metrics/headline_escalation_rates.json). They are test-set descriptive values and should be interpreted with that limitation.
 
-## Result plots
-
-### Overall
-
-![Overall gate comparison](results/plots/gate_overall.png)
-
-### By task
-
-| Sentiment | Inference |
-|---|---|
-| ![Sentiment gate comparison](results/plots/gate_sentiment.png) | ![Inference gate comparison](results/plots/gate_inference.png) |
-
-| Science questions | General knowledge |
-|---|---|
-| ![Science questions gate comparison](results/plots/gate_science_questions.png) | ![General knowledge gate comparison](results/plots/gate_general_knowledge.png) |
-
-| Word math | Reliability |
-|---|---|
-| ![Word math gate comparison](results/plots/gate_word_math.png) | ![Fast and reasoning reliability curves](results/plots/reliability.png) |
-
 ## Learned gate artifact
 
 The classifier predicts the rescue label (`1` means fast mode is incorrect and reasoning mode is correct). Its 2,052 features are ordered as follows: maximum raw fast probability, top-two raw probability margin, entropy of the raw fast probabilities, option count, then the 2,048 values of the fast prompt's final hidden state. The portable JSON stores the fitted StandardScaler arrays and settings, LogisticRegression coefficients, intercept, classes, feature count, and estimator parameters.
 
 See [`results/metrics/learned_gate_README.md`](results/metrics/learned_gate_README.md) for the exact feature definitions and prediction reconstruction formula. The JSON avoids loading a pickle, but constructing the input still requires the same model-specific hidden state and feature order.
-
-## Repository structure
-
-```text
-Gitanjali/JevLikeReasoningModel/
-├── README.md
-├── notebooks/
-│   └── current_jev_executed.ipynb
-└── results/
-    ├── metrics/
-    │   ├── final_table.csv
-    │   ├── gate_sweeps.json
-    │   ├── headline_escalation_rates.json
-    │   ├── learned_gate.json
-    │   ├── learned_gate_README.md
-    │   ├── results.json
-    │   └── temperatures.json
-    └── plots/
-        ├── gate_general_knowledge.png
-        ├── gate_inference.png
-        ├── gate_overall.png
-        ├── gate_science_questions.png
-        ├── gate_sentiment.png
-        ├── gate_word_math.png
-        └── reliability.png
-```
-
-The sampled data splits, teacher traces, prediction dumps, pickle gate, model weights, and training checkpoints are not part of this contribution.
 
 ## Reproduction
 
@@ -133,7 +85,3 @@ A reproduction workflow is:
 4. Reserve a CUDA GPU with sufficient memory for model loading and fine-tuning. The executed run used a GPU-backed environment; CPU execution will be substantially slower and may require code adjustments.
 
 The code checkpoints long-running predictions and teacher traces under `ROOT`, but those saved artifacts are not included here. Dataset versions, model revisions, package versions, hardware, and runtime can change results. The evaluated sample sizes are modest, and the gate's hidden-state features are tied to the specified model and prompting setup.
-
-## Limitations and future work
-
-The saved experiment supports comparison of fast and reasoning modes within this particular sampled setup. It does not establish that the learned gate generalizes across model families, dataset revisions, prompting changes, or production latency conditions. Test-set escalation sweeps are descriptive and are not an independent policy-selection evaluation. Further work could evaluate a gate with thresholds selected only on validation data, repeat runs across seeds, and test additional models and data; these are proposed next steps, not results reported here.
