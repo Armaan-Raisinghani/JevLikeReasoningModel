@@ -134,38 +134,35 @@ arrow(s, secX, ly, secX, fy + fh, HEX.accent1);
 box(s, 3.7, ly - 0.17, 6.0, 0.34, "Repeat for 5 configurations (A–E) × 5 split seeds (2026–2030) → Welch t-test + test-set CIs", { fs: 9.5, bold: true, fill: HEX.lt1, line: HEX.accent1, color: TEAL_TXT });
 txt(s, "Gate: scaled, class-balanced logistic regression on 2,052 fast-pass features (max p, margin, entropy, #options, 2,048-d hidden state), predicting rescue = fast wrong, reasoning right. Control: same protocol on the untuned backbone.", 0.5, ly + 0.28, 12.3, 0.25, { fs: 9, italic: true, color: MUTED });
 
-// ---------------- Row 2 ----------------
-const r2 = 3.68;
-// hypotheses
-txt(s, "Hypotheses → verdict", 0.5, r2, 4, 0.26, { fs: 12, bold: true, color: HEX.accent1 });
-const hyp = [
-  ["H1", "Left-out seen task", "Science and general knowledge transfer (no difference, p ≥ 0.12); sentiment and inference drop", "Partial", "FCE9D2", AMBER_TXT],
-  ["H2", "Held-out word math", "AUC 0.42–0.51 across seeds; no config above chance", "Not supported", "F9DED6", CORAL_TXT],
-  ["H3", "Learned > confidence", "Seen tasks: 74.3% at 7.3% escalated vs 74.0% at 17.4%. With word math, confidence wins: 71.2% vs 66.1%", "In-domain only", "FCE9D2", AMBER_TXT],
+// ---------------- Row 2: results table for the five experiments ----------------
+const r2 = 3.62;
+txt(s, "The five experiments and their results (5-seed means)", 0.5, r2, 8.4, 0.26, { fs: 12, bold: true, color: HEX.accent1 });
+const H = (t) => hdr(t, { align: "center", fontSize: 9 });
+const c = (t, o = {}) => cell(t, Object.assign({ align: "center", fontSize: 9.5 }, o));
+const rt = [
+  [H("Config"), H("Left out of gate"), H("Left-out task ROC-AUC\nLOTO vs A"), H("p"), H("Left-out acc @ 20%\nLOTO vs A"), H("Word-math\nROC-AUC"), H("Word math at τ*\nacc (escalated)"), H("Result")],
+  [c("A", { bold: true, color: HEX.dk2 }), c("— (sees all 4)"), c("reference", { color: MUTED, italic: true }), c("—"), c("—"), c("0.45"), c("39.0% (41%)"), pill("Reference", "part")],
+  [c("B", { bold: true, color: TEAL_TXT }), c("Sentiment"), c("0.69 vs 0.91"), c("<.001", { bold: true }), c("94.1 vs 94.9"), c("0.46"), c("38.8% (41%)"), pill("Ranking drops", "part")],
+  [c("C", { bold: true, color: TEAL_TXT }), c("Inference"), c("0.62 vs 0.70"), c(".04", { bold: true }), c("57.5 vs 59.8"), c("0.42"), c("26.6% (5%)"), pill("Does not transfer", "no")],
+  [c("D", { bold: true, color: TEAL_TXT }), c("Science"), c("0.79 vs 0.77"), c(".75"), c("85.5 vs 85.1"), c("0.47"), c("34.9% (29%)"), pill("Transfers", "yes")],
+  [c("E", { bold: true, color: TEAL_TXT }), c("Gen. know."), c("0.71 vs 0.67"), c(".12"), c("58.5 vs 58.6"), c("0.51"), c("55.9% (85%)"), pill("Transfers", "yes")],
 ];
-hyp.forEach(([id, name, desc, v, vf, vc], i) => {
-  const y = r2 + 0.32 + i * 0.86;
-  box(s, 0.5, y, 4.05, 0.78, null, { fill: C.background2 });
-  txt(s, id, 0.6, y, 0.42, 0.78, { fs: 13, bold: true, color: TEAL_TXT, valign: "middle", font: THEME.headFontFace });
-  txt(s, [{ text: name, options: { bold: true, breakLine: true } }, { text: desc, options: { fontSize: 8.5, color: MUTED } }], 1.02, y + 0.03, 2.4, 0.72, { fs: 10, valign: "middle" });
-  box(s, 3.47, y + 0.23, 1.0, 0.32, v, { fs: 8.5, bold: true, fill: vf, color: vc });
-});
+rt[1][7] = cell("Reference", { align: "center", bold: true, color: HEX.dk2, fontSize: 9.5 });
+s.addTable(rt, tblOpts(0.5, r2 + 0.32, 8.4, [0.6, 1.15, 1.35, 0.55, 1.2, 0.85, 1.25, 1.45], [0.46, 0.32, 0.32, 0.32, 0.32, 0.32]));
+txt(s, [
+  { text: "Word math is never above chance (AUC 0.42–0.51; fast 25.6%, always-reason 60.8%), and E's 55.9% comes from escalating 85% of it. ", options: {} },
+  { text: "Learned vs confidence (A): ", options: { bold: true } },
+  { text: "seen tasks 74.3% at 7.3% escalated vs 74.0% at 17.4%; with word math, confidence wins 71.2% vs 66.1% (seed 2026).", options: {} },
+], 0.5, r2 + 2.45, 8.4, 0.5, { fs: 9, color: HEX.dk1 });
 
-// H1 chart with seed means
 const cBase = Object.assign({}, chartText, { showTitle: false, catAxisLabelFontSize: 8.5, valAxisLabelFontSize: 8, legendFontSize: 8.5 });
-txt(s, "Leave-one-out · 5-seed mean ROC-AUC on the left-out task", 4.8, r2, 4.1, 0.26, { fs: 10.5, bold: true, color: HEX.dk1 });
-s.addChart(pres.charts.BAR, [
-  { name: "Config A (saw task)", labels: ["Sentiment\np < .001", "Inference\np = .04", "Science\np = .75", "Gen. know.\np = .12"], values: [0.907, 0.697, 0.775, 0.670] },
-  { name: "LOTO (task left out)", labels: ["Sentiment\np < .001", "Inference\np = .04", "Science\np = .75", "Gen. know.\np = .12"], values: [0.690, 0.620, 0.786, 0.705] },
-], Object.assign({}, cBase, { x: 4.75, y: r2 + 0.26, w: 4.15, h: 2.55, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent1], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 8, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0.5, valAxisMaxVal: 1.0, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b" }));
-
 // multi-seed tau stability
 txt(s, "Multi-seed · how much τ* moves between seeds", 9.1, r2, 3.8, 0.26, { fs: 10.5, bold: true, color: HEX.dk1 });
 s.addChart(pres.charts.BAR, [
   { name: "All 5 tasks", labels: ["A", "B", "C", "D", "E"], values: [0.162, 0.105, 0.029, 0.161, 0.091] },
   { name: "Word math", labels: ["A", "B", "C", "D", "E"], values: [0.372, 0.237, 0.068, 0.368, 0.181] },
-], Object.assign({}, cBase, { x: 9.05, y: r2 + 0.26, w: 3.8, h: 2.0, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent2], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 7.5, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.45, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b" }));
-txt(s, "Escalation-rate std at τ*. Seeds redraw the val split; test is fixed. τ* is fragile, so gates are compared at matched escalation (20% std only 0.4–0.6 pts).", 9.1, r2 + 2.3, 3.75, 0.55, { fs: 8.5, color: MUTED });
+], Object.assign({}, cBase, { x: 9.05, y: r2 + 0.26, w: 3.8, h: 2.15, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent2], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 7.5, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.45, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b" }));
+txt(s, "Escalation-rate std at τ*. Seeds redraw the val split; test is fixed. τ* is fragile, so gates are compared at matched escalation (20% std only 0.4–0.6 pts).", 9.1, r2 + 2.42, 3.75, 0.55, { fs: 8.5, color: MUTED });
 
 // ---------------- Row 3 ----------------
 const r3 = 6.62;
@@ -183,7 +180,7 @@ txt(s, [
 s.addNotes(`[~2 min]
 This experiment asks whether our learned gate still works on a task it never trained on. We don't retrain the model; we reuse its frozen fast and reasoning predictions.
 For each configuration we leave one seen task out (Config A leaves none) and keep word math out of every gate. The remaining validation data is split three ways with no overlap: 30 questions per task to fit the temperature, 75 to train the gate on rescue labels, and 45 to choose the threshold. We then test on the left-out task and on word math, and compare against Config A, the confidence gate, and chance. We repeat this for five configurations and five split seeds, and test significance.
-Results: H1 is partial. Across five seeds, science and general knowledge show no significant difference from the gate that saw them, so they transfer, while sentiment and inference drop. H2 is not supported: no gate is above chance on word math. H3 holds in-domain only: on seen tasks the learned gate matches confidence with far fewer reasoning calls, but once word math is added, confidence wins.
+The table shows the five experiments. Config A is the reference. Leaving out science or general knowledge makes no significant difference, so those transfer. Leaving out sentiment hurts ranking, and leaving out inference means the gate does not transfer, because inference holds most of the rescue examples. On word math, no configuration is above chance; Config E only scores well by escalating most questions. Compared with the confidence gate, the learned gate matches accuracy with far fewer reasoning calls on seen tasks, but loses once word math is included.
 The multi-seed chart shows the chosen threshold moves a lot between seeds, especially on word math, which is why we compare gates at matched escalation rates. The sentiment and inference drops are robust to the split but not confirmed by the test set, and single-task accuracy gaps are within noise.
 Takeaway: the learned gate is a cheaper router for familiar task types, but needs a confidence fallback for new ones.`);
 
