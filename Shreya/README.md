@@ -440,7 +440,7 @@ Shreya/
 │   └── gate_comparison.py         # Five-gate comparison
 ├── jobs/
 │   ├── launch_gate_experiments.sh  # Parallel SLURM dependency-chain launcher
-│   └── submit_gate_comparison.slurm# Single-job gate-comparison launcher
+│   └── submit_gate_comparison.slurm # Single-job gate-comparison launcher
 ├── baseline/
 │   ├── final_table.csv             # Original per-task benchmark table
 │   └── efficiency.json             # Original calibration and efficiency metrics

@@ -9,7 +9,7 @@ gate_comparison/
 ├── README.md
 ├── shared/
 │   └── splits_gate.json               # Dataset splits (500 train/task, 4 tasks, val=2170, test=540)
-├── unmerged_lora/                     # Run 1 (Nov 30, 2026): LoRA adapter attached unmerged
+├── runs/unmerged_lora/                     # Run 1 (Nov 30, 2026): LoRA adapter attached unmerged
 │   ├── results/
 │   │   ├── gate_comparison_all.csv    # Merged 5-gate summary table
 │   │   ├── gate_comparison.csv        # Setup job summary (max_prob)
@@ -25,7 +25,7 @@ gate_comparison/
 │   │   ├── test_fast.json
 │   │   └── test_reason_tails.json
 │   └── logs/                          # SLURM logs: 18509–18515 (+ 18417 partial val_fast setup)
-└── merged_lora/                       # Run 2 (Dec 1, 2026): LoRA adapter merged via merge_and_unload()
+└── runs/merged_lora/                       # Run 2 (Dec 1, 2026): LoRA adapter merged via merge_and_unload()
     ├── results/
     │   ├── gate_comparison_all.csv    # Merged 5-gate summary table
     │   ├── gate_comparison.csv        # Setup job summary (max_prob)

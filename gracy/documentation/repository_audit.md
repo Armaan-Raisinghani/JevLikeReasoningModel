@@ -34,7 +34,7 @@ The repository contains three contributor folders:
   - CUDA Driver `610.43.02`, CUDA UMD `13.3` on `NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb` (node `cn03`)
   - `scikit-learn == 1.9.1` when `learned_gate.pkl` was saved (inspected under `1.8.0` when exporting `learned_gate.json`).
 
-*(Comparator notes: `Shreya/run_jev_hpc_pipeline.py` also used `Qwen/Qwen3-1.7B` with `Qwen/Qwen3-1.7B` as default teacher; `Armaan_R` jobs 14662/14979/17131 used `Qwen/Qwen3-1.7B` as both primary and smoke teacher and `Qwen/Qwen3-0.6B` as small baseline.)*
+*(Comparator notes: `Shreya/pipeline/run_jev_hpc_pipeline.py` also used `Qwen/Qwen3-1.7B` with `Qwen/Qwen3-1.7B` as default teacher; `Armaan_R` jobs 14662/14979/17131 used `Qwen/Qwen3-1.7B` as both primary and smoke teacher and `Qwen/Qwen3-0.6B` as small baseline.)*
 
 ### 2. Dataset Names and Sources
 Loaded via Hugging Face `datasets.load_dataset`:
@@ -128,7 +128,7 @@ Auditing all three implementations reveals critical methodological differences:
    - **Does not select a fixed validation operating threshold**: Cell 19 sweeps `th in np.linspace(0, 1, 101)` descriptively on `test_rows`, and `headline_escalation_rates.json` computes test-set post-hoc confidence-ranked escalation fractions.
 2. **`Armaan_R/train_jev_efficiency_experiments.py`**:
    - Fits temperatures and gate on **all** `seen_val`, then selects `threshold` on **the exact same `seen_val` rows used to fit the gate** (`utility = accuracy - 0.02 * escalation_rate`), introducing in-sample overfitting in threshold choice.
-3. **`Shreya/run_jev_hpc_pipeline.py`**:
+3. **`Shreya/pipeline/run_jev_hpc_pipeline.py`**:
    - Confidence gate only (`max(probs) < th`), selecting `τ* = 0.82` on validation data (`min escalation_rate` s.t. `accuracy >= val_reasoning_acc - 0.03`), but `val_examples` in `Shreya` included `word math` during threshold calibration.
 
 **Implication for Phase 3**: Our new LOTO experiment fixes all three issues by enforcing a **strict 4-way disjoint partition** (`val_temp`, `val_gate_train`, `val_thresh`, `test`) using **only eligible training tasks** for temperature calibration, gate fitting, and threshold selection.
