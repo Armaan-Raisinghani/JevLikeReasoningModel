@@ -107,171 +107,134 @@ function header(sl, kicker, title) {
   txt(sl, "JEV · Leave-one-task-out gate experiment", 0.5, 7.1, 6, 0.22, { fs: 9, color: MUTED });
 }
 
-// ---------------- SLIDE 1 · why and how ----------------
+// ---------------- SLIDE 1 · experimental design ----------------
 let s = pres.addSlide({ sectionTitle: "LOTO experiment" });
-header(s, "LOTO EXPERIMENT · 1 / 3", "Does the learned gate still work on tasks it never trained on?");
-box(s, 0.5, 1.4, 6.05, 1.55, null, { fill: "FBEAE5" });
+header(s, "E6 · EXPERIMENTAL DESIGN", "E6: Does the learned gate generalise to unseen tasks?");
+box(s, 0.5, 1.4, 6.05, 1.5, null, { fill: "FBEAE5" });
 txt(s, "Gap in the earlier evaluation", 0.7, 1.5, 5.7, 0.3, { fs: 14, bold: true, color: CORAL_TXT });
 s.addText(bullets([
-  "Gate trained and tested on the same 4 tasks: general rule or memorised?",
-  "Confidence and gate fitted on the same 600 validation rows",
-  "Threshold only swept on the test set, never chosen in advance",
-], 12), { x: 0.7, y: 1.85, w: 5.7, h: 1.05, isTextBox: true, margin: 0, valign: "top" });
-box(s, 6.78, 1.4, 6.05, 1.55, null, { fill: "E3F4F1" });
-txt(s, "Intuition", 6.98, 1.5, 5.7, 0.3, { fs: 14, bold: true, color: TEAL_TXT });
+  "Gate trained and tested on the same four tasks",
+  "Confidence calibration and gate training used the same validation rows",
+  "Threshold selection was not separated from final evaluation",
+], 12.5), { x: 0.7, y: 1.88, w: 5.7, h: 0.95, isTextBox: true, margin: 0, valign: "top" });
+box(s, 6.78, 1.4, 6.05, 1.5, null, { fill: "E3F4F1" });
+txt(s, "Our hypothesis", 6.98, 1.5, 5.7, 0.3, { fs: 14, bold: true, color: TEAL_TXT });
 txt(s, [
-  { text: "If the gate has learned ", options: {} }, { text: "when reasoning helps", options: { bold: true } },
-  { text: ", that skill should not depend on the task. Hide one task, test on it, and keep every step on separate data: if accuracy holds, the gate generalises.", options: {} },
-], 6.98, 1.88, 5.7, 1.0, { fs: 12 });
+  { text: "If the gate has learned ", options: {} }, { text: "when reasoning is useful", options: { bold: true } },
+  { text: ", it should make reliable decisions even on tasks excluded from its training. We test this by holding out one task and evaluating the gate on it.", options: {} },
+], 6.98, 1.88, 5.7, 0.95, { fs: 12.5 });
 
-txt(s, "How the experiment works", 0.5, 3.2, 9, 0.3, { fs: 14, bold: true, color: HEX.accent1 });
-const fy = 3.85, fh = 1.2, fw = 1.6, fg = 0.18;
+txt(s, "Experimental workflow", 0.5, 3.15, 9, 0.3, { fs: 14, bold: true, color: HEX.accent1 });
+const fy = 3.6, fh = 1.35, fg = 0.24, fw = (12.33 - 5 * fg) / 6;
 const steps = [
-  ["Frozen predictions\nQwen3-1.7B + LoRA\nval 750 · test 1,250", HEX.dk1, HEX.lt1, true],
-  ["Leave one task out\nA: none · B–E: drop one\nword math always out", HEX.accent1, HEX.lt1, true],
-  ["val_temp\n30 / task\nfit temperature T", "FBF1D3", HEX.dk1, false],
-  ["val_gate_train\n75 / task\nfit gate on rescue labels", "D9F0EC", HEX.dk1, false],
-  ["val_thresh\n45 / task\nchoose τ*", "F9DED6", HEX.dk1, false],
-  ["Test\n250 / task\nleft-out task + word math", HEX.lt2, HEX.dk1, false],
-  ["Compare\nvs Config A\nvs confidence gate\nvs chance", HEX.dk2, HEX.lt1, true],
+  ["Freeze model predictions", "Qwen3-1.7B + LoRA, no retraining", HEX.dk1, HEX.lt1],
+  ["Hold out one task", "Exclude it from gate training; word math always out", HEX.accent1, HEX.lt1],
+  ["Calibrate confidence", "Temperature scaling on its own validation slice", "FBF1D3", HEX.dk1],
+  ["Train learned gate", "Learn when reasoning can rescue an answer", "D9F0EC", HEX.dk1],
+  ["Select threshold", "Choose escalation threshold on validation data", "F9DED6", HEX.dk1],
+  ["Test & compare", "Held-out task and unseen word math", HEX.dk2, HEX.lt1],
 ];
-steps.forEach(([t, f, c, b], i) => {
+steps.forEach(([h, d, f, c], i) => {
   const x = 0.5 + i * (fw + fg);
-  box(s, x, fy, fw, fh, t, { fs: 10, fill: f, color: c, bold: b });
+  box(s, x, fy, fw, fh, null, { fill: f });
+  txt(s, String(i + 1).padStart(2, "0"), x + 0.15, fy + 0.1, 0.6, 0.3, { fs: 13, bold: true, color: c === HEX.lt1 ? "A8DADC" : MUTED, font: THEME.headFontFace });
+  txt(s, [{ text: h, options: { bold: true, fontSize: 12, breakLine: true } }, { text: d, options: { fontSize: 10 } }], x + 0.15, fy + 0.42, fw - 0.3, fh - 0.5, { fs: 11, color: c, valign: "top" });
   if (i < steps.length - 1) arrow(s, x + fw, fy + fh / 2, x + fw + fg, fy + fh / 2);
 });
 const vx0 = 0.5 + 2 * (fw + fg), vx1 = 0.5 + 4 * (fw + fg) + fw;
-s.addShape(pres.shapes.LINE, { x: vx0, y: fy - 0.12, w: vx1 - vx0, h: 0, line: { color: MUTED, width: 1 } });
-txt(s, "disjoint validation slices: no question is used twice", vx0, fy - 0.4, vx1 - vx0, 0.24, { fs: 9.5, bold: true, color: MUTED, align: "center" });
-const lastX = 0.5 + 6 * (fw + fg) + fw / 2, secX = 0.5 + 1 * (fw + fg) + fw / 2, ly = fy + fh + 0.38;
+s.addShape(pres.shapes.LINE, { x: vx0, y: fy - 0.1, w: vx1 - vx0, h: 0, line: { color: MUTED, width: 1 } });
+txt(s, "separate validation slices: no question reused", vx0, fy - 0.36, vx1 - vx0, 0.24, { fs: 9.5, bold: true, color: MUTED, align: "center" });
+const lastX = 0.5 + 5 * (fw + fg) + fw / 2, secX = 0.5 + 1 * (fw + fg) + fw / 2, ly = fy + fh + 0.35;
 seg(s, lastX, fy + fh, lastX, ly, HEX.accent1);
 seg(s, lastX, ly, secX, ly, HEX.accent1);
 arrow(s, secX, ly, secX, fy + fh, HEX.accent1);
-box(s, 3.3, ly - 0.2, 6.8, 0.4, "Repeat for 5 configurations (A–E) × 5 split seeds → significance tests", { fs: 11, bold: true, fill: HEX.lt1, line: HEX.accent1, color: TEAL_TXT });
-txt(s, "Gate: class-balanced logistic regression on 2,052 fast-pass features, predicting rescue (fast answer wrong, reasoning right).", 0.5, ly + 0.38, 12.3, 0.28, { fs: 10.5, italic: true, color: MUTED, align: "center" });
-s.addNotes(`[1 · The problem with the previous experiment, ~35 s]
-In our earlier experiment, we trained a learned gate to decide when the model should stop and reason before answering. It looked promising, but the evaluation had three gaps.
-First, the gate was trained and tested on the same four tasks, so we never knew if it had learned a general rule or just memorised those tasks.
-Second, the model's confidence and the gate were both fitted on the same 600 validation questions, so the same data was reused.
-Third, the threshold was only swept on the test set. We never picked one fairly in advance.
-So we couldn't tell whether the gate really works or just fits the data it was given.
+box(s, 4.15, ly - 0.2, 5.0, 0.4, "Repeated across 5 configurations × 5 random seeds", { fs: 11.5, bold: true, fill: HEX.lt1, line: HEX.accent1, color: TEAL_TXT });
+txt(s, [
+  { text: "Learned gate: ", options: { bold: true } }, { text: "class-balanced logistic regression on 2,052 features, predicting rescue events (fast answer wrong, reasoning answer correct).", options: { breakLine: true } },
+  { text: "Data separation per task: ", options: { bold: true } }, { text: "30 validation questions for calibration · 75 for gate training · 45 for threshold selection · 250 for testing.", options: {} },
+], 0.5, ly + 0.38, 12.33, 0.55, { fs: 10.5, color: HEX.dk1, align: "center" });
+s.addNotes(`[Gap · ~30 s]
+In our earlier evaluation, the learned gate was trained and tested on the same four tasks, calibration and gate training reused the same validation rows, and the threshold was never chosen separately from the final test. So we could not tell whether the gate had learned a general rule or just memorised those tasks.
 
-[2 · The intuition, ~25 s]
-Our intuition is this. If the gate has truly learned when reasoning helps, for example "the model is unsure here, and thinking will fix it", then that skill shouldn't depend on the task. It should still work on a task it has never seen.
-So we hide one task from the gate, test it on that task, and keep every step on separate data. If performance holds, the gate generalises. If it drops, it was memorising.
+[Hypothesis · ~20 s]
+Our hypothesis: if the gate has really learned when reasoning is useful, it should still make good decisions on a task it never trained on. So we hold out one task and test the gate on it.
 
-[3 · The flowchart, left to right, ~55 s]
-The flowchart shows exactly how we do this.
-Box one: we start from the frozen predictions of our LoRA-tuned Qwen3-1.7B. We don't retrain the model; we only change how the gate is trained and tested.
-Box two: we leave one task out. Config A is our reference and sees all four tasks. Configs B to E each hide one: sentiment, inference, science or general knowledge. Word math is hidden from every gate, as a completely new type of question.
-The next three boxes split the validation data into three separate slices, and no question is used twice.
-The yellow box uses thirty questions per task to calibrate the model's confidence.
-The green box uses seventy-five per task to train the gate on rescue cases, where the quick answer is wrong but reasoning gets it right.
-The pink box uses forty-five per task to choose the threshold: the lowest amount of reasoning that keeps accuracy within three points of always reasoning.
-Then we test on 250 questions from the hidden task and from word math, and compare against Config A, the simple confidence gate, and random chance.
-The arrow looping back means we repeat everything for all five configurations and five different random splits, and test which differences are statistically real.`);
+[Workflow · ~50 s]
+Step one, we freeze the model's predictions, so nothing is retrained. Step two, we hold out one task from gate training; word math is always held out. Steps three to five each use their own slice of validation data, so no question is reused: we calibrate the model's confidence, train the gate to spot rescue events, where the fast answer is wrong but reasoning gets it right, and choose the escalation threshold. Step six, we test on the held-out task and on unseen word math, and compare against the gate that saw the task and against the simple confidence gate. We repeat this for five configurations and five random seeds.`);
 
-// ---------------- SLIDE 2 · the five experiments ----------------
+// ---------------- SLIDE 2 · results (native, editable table) ----------------
 s = pres.addSlide({ sectionTitle: "LOTO experiment" });
-header(s, "LOTO EXPERIMENT · 2 / 3", "The five experiments: what transfers and what does not");
-const TX = 0.5, TY = 1.5, k = 12.33 / 8.4;
-const cols = [1.95, 2.0, 0.9, 1.55, 0.9, 1.1].map((w) => w * k);
-const cx = cols.reduce((acc, w, i) => (acc.push(acc[i] + w), acc), [TX]);
-const gH = 0.34, hH = 0.66, rH = 0.62;
-const groupBar = (c0, c1, label, col) => {
-  s.addShape(pres.shapes.RECTANGLE, { x: cx[c0] + 0.04, y: TY, w: cx[c1] - cx[c0] - 0.08, h: gH, fill: { color: col }, line: { color: col } });
-  txt(s, label, cx[c0], TY, cx[c1] - cx[c0], gH, { fs: 11, bold: true, color: HEX.lt1, align: "center", valign: "middle" });
-};
-groupBar(1, 4, "ON THE HIDDEN SEEN TASK", HEX.accent1);
-groupBar(4, 6, "ON HELD-OUT WORD MATH", HEX.accent2);
-const hy = TY + gH + 0.06;
-s.addShape(pres.shapes.RECTANGLE, { x: TX, y: hy, w: 12.33, h: hH, fill: { color: HEX.dk1 }, line: { color: HEX.dk1 } });
-const heads = [["Experiment", "gate trained without…"], ["Rescue ranking (ROC-AUC)", null], ["Real drop?", "p, 5 seeds"], ["Accuracy", "20% reasoned · hidden vs saw"], ["Ranking", "0.5 = chance"], ["Accuracy", "% sent to reasoning"]];
-heads.forEach(([h, sub], i) => {
-  const runs = [{ text: h, options: { bold: true, color: HEX.lt1, fontSize: 12, breakLine: true } }];
-  if (i === 1) runs.push({ text: "■ ", options: { color: "8FB3DE", fontSize: 10 } }, { text: "gate saw task    ", options: { color: "D9E2EC", fontSize: 10 } }, { text: "■ ", options: { color: "6FD3C4", fontSize: 10 } }, { text: "task hidden", options: { color: "D9E2EC", fontSize: 10 } });
-  else runs.push({ text: sub, options: { color: "D9E2EC", fontSize: 10 } });
-  s.addText(runs, { x: cx[i] + (i === 0 ? 0.2 : 0), y: hy, w: cols[i] - (i === 0 ? 0.2 : 0), h: hH, isTextBox: true, margin: 0, align: i === 0 ? "left" : "center", valign: "middle" });
-});
-const rows = [
-  { id: "A", out: "nothing", a: null, p: "—", acc: "—", wm: "0.45", wma: "39.0%", esc: "41%", kind: "ref" },
-  { id: "B", out: "Sentiment", a: 0.907, l: 0.690, p: "yes · <.001", sig: true, acc: "94.1 vs 94.9", d: "−0.8", wm: "0.46", wma: "38.8%", esc: "41%" },
-  { id: "C", out: "Inference", a: 0.697, l: 0.620, p: "yes · .04", sig: true, acc: "57.5 vs 59.8", d: "−2.2", wm: "0.42", wma: "26.6%", esc: "5%" },
-  { id: "D", out: "Science", a: 0.775, l: 0.786, p: "no · .75", acc: "85.5 vs 85.1", d: "+0.4", wm: "0.47", wma: "34.9%", esc: "29%" },
-  { id: "E", out: "General knowledge", a: 0.670, l: 0.705, p: "no · .12", acc: "58.5 vs 58.6", d: "−0.2", wm: "0.51", wma: "55.9%", esc: "85%" },
+header(s, "E6 · RESULTS", "The learned gate does not consistently transfer across tasks");
+const th = (t, o = {}) => ({ text: t, options: Object.assign({ bold: true, color: HEX.lt1, fill: { color: HEX.dk1 }, fontSize: 11, align: "center", valign: "middle" }, o) });
+const tg = (t, col, span) => ({ text: t, options: { bold: true, color: HEX.lt1, fill: { color: col }, fontSize: 10.5, align: "center", valign: "middle", colspan: span } });
+const td = (t, o = {}) => ({ text: t, options: Object.assign({ fontSize: 12, color: HEX.dk1, align: "center", valign: "middle" }, o) });
+const blank = { text: "", options: { fill: { color: HEX.lt1 }, border: [{ type: "none" }, { type: "none" }, { type: "none" }, { type: "none" }] } };
+const yes = (t) => td(t, { bold: true, color: CORAL_TXT });
+const no = (t) => td(t, { color: TEAL_TXT });
+const zebra = (row, i) => row.map((c) => (c.options.fill ? c : { text: c.text, options: Object.assign({}, c.options, { fill: { color: i === 0 ? "E8EEF5" : (i % 2 ? HEX.lt1 : "F7F9FB") } }) }));
+const resRows = [
+  [td("A", { bold: true, color: HEX.dk2 }), td("nothing (reference)", { align: "left", italic: true, color: MUTED }), td("—", { color: MUTED }), td("—", { color: MUTED }), td("—", { color: MUTED }), td("0.45", { bold: true, color: CORAL_TXT }), td("39.0%  (41%)")],
+  [td("B", { bold: true, color: TEAL_TXT }), td("Sentiment", { align: "left", bold: true }), td("0.91 → 0.69"), yes("yes · p < .001"), td("94.9 → 94.1  (−0.8)"), td("0.46", { bold: true, color: CORAL_TXT }), td("38.8%  (41%)")],
+  [td("C", { bold: true, color: TEAL_TXT }), td("Inference", { align: "left", bold: true }), td("0.70 → 0.62"), yes("yes · p = .04"), td("59.8 → 57.5  (−2.2)"), td("0.42", { bold: true, color: CORAL_TXT }), td("26.6%  (5%)")],
+  [td("D", { bold: true, color: TEAL_TXT }), td("Science", { align: "left", bold: true }), td("0.78 → 0.79"), no("no · p = .75"), td("85.1 → 85.5  (+0.4)"), td("0.47", { bold: true, color: CORAL_TXT }), td("34.9%  (29%)")],
+  [td("E", { bold: true, color: TEAL_TXT }), td("General knowledge", { align: "left", bold: true }), td("0.67 → 0.70"), no("no · p = .12"), td("58.6 → 58.5  (−0.2)"), td("0.51", { bold: true, color: CORAL_TXT }), td("55.9%  (85%)")],
+].map(zebra);
+s.addTable([
+  [blank, blank, tg("ON THE HELD-OUT SEEN TASK", HEX.accent1, 3), tg("ON UNSEEN WORD MATH", HEX.accent2, 2)],
+  [th("Config"), th("Gate trained without", { align: "left" }), th("Rescue ranking (ROC-AUC)\nsaw task → held out"), th("Significant drop?\n(5 seeds)"), th("Accuracy at 20% reasoning\nsaw → held out (Δ pts)"), th("Rescue ranking\n(0.5 = chance)"), th("Accuracy\n(% sent to reasoning)")],
+  ...resRows,
+], { x: 0.5, y: 1.35, w: 12.33, colW: [0.85, 2.15, 2.15, 1.75, 2.3, 1.45, 1.68], rowH: [0.32, 0.62, 0.42, 0.42, 0.42, 0.42, 0.42], border: { type: "solid", pt: 0.5, color: "D5DCE2" }, fill: { color: HEX.lt1 }, margin: 0.05 });
+txt(s, "All values are means over 5 random seeds. Editable PowerPoint table: click a cell to change it.", 0.5, 4.48, 12.33, 0.25, { fs: 9.5, italic: true, color: MUTED });
+const inf = [
+  ["Inference 1 · Transfer is task-dependent", "Science and general knowledge transfer with no significant drop. Sentiment and inference do not: inference alone holds 48% of rescue examples, so without it the gate has too little signal and barely escalates.", "E3F4F1", TEAL_TXT],
+  ["Inference 2 · A new format breaks the gate", "On word math, rescue ranking is 0.42–0.51, i.e. chance. The gate learned task-specific cues, not a general sense of when reasoning helps.", "FBEAE5", CORAL_TXT],
+  ["Inference 3 · Efficient, but not robust", "On familiar tasks it matches the confidence gate with 2.4× fewer reasoning calls. With word math included, the confidence gate wins: 71.2% vs 66.1% overall (60.0% vs 33.2% on word math alone).", "EEF2F6", HEX.dk2],
 ];
-rows.forEach((r, i) => {
-  const y = hy + hH + i * rH, ref = r.kind === "ref";
-  s.addShape(pres.shapes.RECTANGLE, { x: TX, y, w: 12.33, h: rH, fill: { color: ref ? "E8EEF5" : (i % 2 ? HEX.lt1 : "F7F9FB") }, line: { color: "E2E8F0", width: 0.5 } });
-  [1, 4].forEach((kk) => s.addShape(pres.shapes.LINE, { x: cx[kk], y, w: 0, h: rH, line: { color: "D5DCE2", width: 0.75 } }));
-  const bc = ref ? HEX.dk2 : HEX.accent1;
-  s.addShape(pres.shapes.OVAL, { x: cx[0] + 0.2, y: y + 0.13, w: 0.36, h: 0.36, fill: { color: bc }, line: { color: bc } });
-  txt(s, r.id, cx[0] + 0.2, y + 0.13, 0.36, 0.36, { fs: 12, bold: true, color: HEX.lt1, align: "center", valign: "middle" });
-  txt(s, ref ? [{ text: "nothing  ", options: { bold: true } }, { text: "(reference)", options: { italic: true, color: MUTED, fontSize: 11 } }] : r.out, cx[0] + 0.72, y, cols[0] - 0.75, rH, { fs: 12.5, bold: !ref, valign: "middle" });
-  if (r.a === null) {
-    txt(s, "—", cx[1], y, cols[1], rH, { fs: 12, color: MUTED, align: "center", valign: "middle" });
-  } else {
-    const bx = cx[1] + 0.25, bw = 1.9, sc = (v) => bw * (v - 0.5) / 0.5;
-    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.13, w: bw, h: 0.36, fill: { color: "EEF2F6" }, line: { color: "EEF2F6" } });
-    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.14, w: sc(r.a), h: 0.15, fill: { color: HEX.dk2 }, line: { color: HEX.dk2 } });
-    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.33, w: sc(r.l), h: 0.15, fill: { color: HEX.accent1 }, line: { color: HEX.accent1 } });
-    txt(s, r.a.toFixed(2), bx + bw + 0.1, y + 0.06, 0.6, 0.25, { fs: 10.5, color: HEX.dk2 });
-    txt(s, r.l.toFixed(2), bx + bw + 0.1, y + 0.29, 0.6, 0.25, { fs: 10.5, bold: true, color: TEAL_TXT });
-  }
-  txt(s, r.p, cx[2], y, cols[2], rH, { fs: 12, bold: !!r.sig, color: r.sig ? CORAL_TXT : (ref ? MUTED : TEAL_TXT), align: "center", valign: "middle" });
-  txt(s, ref ? "—" : [{ text: r.acc + "  " }, { text: "(" + r.d + ")", options: { color: MUTED, fontSize: 11 } }], cx[3], y, cols[3], rH, { fs: 12.5, color: ref ? MUTED : HEX.dk1, align: "center", valign: "middle" });
-  txt(s, r.wm, cx[4], y, cols[4], rH, { fs: 12.5, bold: true, color: CORAL_TXT, align: "center", valign: "middle" });
-  txt(s, [{ text: r.wma + "  " }, { text: r.esc, options: { color: MUTED, fontSize: 11 } }], cx[5], y, cols[5], rH, { fs: 12.5, color: HEX.dk1, align: "center", valign: "middle" });
+inf.forEach(([h, b, f, c], i) => {
+  const x = 0.5 + i * 4.18, y = 4.95;
+  box(s, x, y, 3.97, 1.5, null, { fill: f });
+  txt(s, [{ text: h, options: { bold: true, color: c, fontSize: 12.5, breakLine: true } }, { text: b, options: { fontSize: 11 } }], x + 0.18, y + 0.12, 3.62, 1.3, { fs: 11, valign: "top", psa: 4 });
 });
-const tEnd = hy + hH + rows.length * rH;
-const cards = [
-  ["Transfers", "Science and general knowledge: no real difference from the gate that saw them.", "E3F4F1", TEAL_TXT],
-  ["Does not transfer", "Inference holds 48% of rescue examples; without it the gate barely reasons. Word math is never above chance.", "FBEAE5", CORAL_TXT],
-  ["vs confidence gate", "Seen tasks: same accuracy with 2.4× fewer reasoning calls. With word math, confidence wins (71.2% vs 66.1%).", "EEF2F6", HEX.dk2],
-];
-cards.forEach(([h, b, f, c], i) => {
-  const x = 0.5 + i * 4.18, y = tEnd + 0.3;
-  box(s, x, y, 3.97, 1.0, null, { fill: f });
-  txt(s, [{ text: h, options: { bold: true, color: c, fontSize: 12.5, breakLine: true } }, { text: b, options: { fontSize: 10.5 } }], x + 0.18, y + 0.06, 3.65, 0.9, { fs: 11, valign: "middle" });
-});
-s.addNotes(`[4 · The results table, ~55 s]
-The table shows the five experiments.
-The bars compare how well the gate ranks rescue cases. Navy is the gate that saw the task, teal is the gate that never saw it.
-For science and general knowledge, the teal bar matches or beats the navy one, with p-values of 0.75 and 0.12, so there is no real difference. The gate transfers to these tasks.
-For sentiment, ranking drops, but accuracy stays at about 94 percent, because the quick answer is already right almost every time.
-For inference, the gate does not transfer. Inference holds almost half of all rescue examples, so without it the gate has too little to learn from and becomes too cautious to reason.
-The orange columns show word math. Every configuration is at or below chance. Config E's 56 percent only comes from sending 85 percent of questions to reasoning.
-Against the confidence gate, on familiar tasks our gate reaches the same accuracy with about 2.4 times fewer reasoning calls. With word math, the confidence gate wins.`);
+s.addNotes(`[Results · ~60 s]
+This table shows the five configurations. Config A saw all four tasks and is our reference. For each of B to E, we compare the gate that saw the task with the gate that never saw it.
+First inference: transfer depends on the task. For science and general knowledge, there is no significant drop, so the gate transfers. For sentiment and inference there is a significant drop in how well the gate ranks rescue cases. Inference alone holds almost half of all rescue examples, so without it the gate has too little to learn from and barely escalates.
+Second inference: a new format breaks the gate. On word math, which no gate ever saw, rescue ranking is between 0.42 and 0.51, which is chance. So the gate learned cues specific to its training tasks, not a general sense of when reasoning helps.
+Third inference: the gate is efficient but not robust. On familiar tasks it matches the confidence gate with 2.4 times fewer reasoning calls. But once word math is included, the simple confidence gate wins, 71.2 versus 66.1 percent overall, and 60 versus 33 percent on word math alone.`);
 
-// ---------------- SLIDE 3 · reliability ----------------
+// ---------------- SLIDE 3 · what this means ----------------
 s = pres.addSlide({ sectionTitle: "LOTO experiment" });
-header(s, "LOTO EXPERIMENT · 3 / 3", "How reliable are these results?");
-txt(s, "The chosen threshold moves a lot between seeds", 0.5, 1.4, 6.5, 0.3, { fs: 14, bold: true, color: HEX.accent1 });
+header(s, "E6 · CONCLUSION", "What this means for our gating strategy");
+txt(s, "From finding to next step", 0.5, 1.4, 9, 0.3, { fs: 14, bold: true, color: HEX.accent1 });
+const chain = [
+  ["Learned gate", "Learns patterns from its training tasks", HEX.dk2, HEX.lt1],
+  ["Generalisation gap", "Patterns do not hold on unseen tasks; word math is at chance", HEX.accent2, HEX.lt1],
+  ["Next experiment", "Calibrated confidence + learned score as a hybrid gate (not yet tested)", HEX.accent1, HEX.lt1],
+];
+chain.forEach(([h, d, f, c], i) => {
+  const x = 0.5 + i * 4.25, y = 1.85;
+  box(s, x, y, 3.75, 1.3, null, { fill: f });
+  txt(s, [{ text: h, options: { bold: true, fontSize: 14, breakLine: true } }, { text: d, options: { fontSize: 11.5 } }], x + 0.2, y + 0.12, 3.35, 1.1, { fs: 12, color: c, valign: "middle" });
+  if (i < 2) arrow(s, x + 3.75, y + 0.65, x + 4.25, y + 0.65, HEX.dk1);
+});
+txt(s, "How reliable is this?", 0.5, 3.45, 6, 0.3, { fs: 14, bold: true, color: HEX.accent1 });
 s.addChart(pres.charts.BAR, [
   { name: "All 5 tasks", labels: ["A", "B", "C", "D", "E"], values: [0.162, 0.105, 0.029, 0.161, 0.091] },
   { name: "Word math", labels: ["A", "B", "C", "D", "E"], values: [0.372, 0.237, 0.068, 0.368, 0.181] },
-], Object.assign({}, chartText, { x: 0.5, y: 1.8, w: 6.6, h: 3.9, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent2], showTitle: true, title: "Std of the share of questions sent to reasoning, across 5 seeds", titleFontSize: 11, showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 10, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.45, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, showLegend: true, legendPos: "b", legendFontSize: 11 }));
-txt(s, "Seeds only reshuffle the validation split; the test set stays fixed. Because τ* is this fragile, gates are compared at equal amounts of reasoning (20% std just 0.4–0.6 pts).", 0.5, 5.8, 6.6, 0.7, { fs: 11, color: MUTED });
-const rc = [
-  ["What counts as significant", "p < 0.05 in a Welch t-test across 5 seeds, checked against 95% test-set intervals. The sentiment and inference drops hold across seeds, but the test set is too small to confirm them (only 5 sentiment rescues).", HEX.lt2, HEX.accent1],
-  ["Limitations", "One backbone and one set of predictions · 17–33 rescue examples for 2,052 features · linear gate only · single-task accuracy gaps (≤ 2 pts) sit inside test noise (±6 pts).", "FBEAE5", CORAL_TXT],
-];
-rc.forEach(([h, b, f, c], i) => {
-  const y = 1.4 + i * 1.5;
-  box(s, 7.45, y, 5.38, 1.32, null, { fill: f });
-  txt(s, [{ text: h, options: { bold: true, color: c, fontSize: 14, breakLine: true } }, { text: b, options: { fontSize: 11.5 } }], 7.65, y + 0.1, 5.0, 1.15, { fs: 12, valign: "top" });
-});
-box(s, 7.45, 4.45, 5.38, 1.25, null, { fill: HEX.dk1 });
+], Object.assign({}, chartText, { x: 0.5, y: 3.8, w: 6.0, h: 2.75, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent2], showTitle: true, title: "Threshold instability: std of % sent to reasoning across 5 seeds", titleFontSize: 10.5, showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 9, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.45, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", catAxisLabelFontSize: 10, valAxisLabelFontSize: 9, showLegend: true, legendPos: "b", legendFontSize: 10 }));
+s.addText(bullets([
+  [{ text: "Threshold is fragile: ", options: { bold: true } }, { text: "it moves by up to 37 pts on word math between seeds, so gates are compared at equal reasoning budgets (std only 0.4–0.6 pts)." }],
+  [{ text: "Significance: ", options: { bold: true } }, { text: "the sentiment and inference drops hold across seeds, but the test set is too small to confirm them alone." }],
+  [{ text: "Limitations: ", options: { bold: true } }, { text: "one backbone · linear gate only · 17–33 rescue examples for 2,052 features · one unseen task family." }],
+], 11.5), { x: 6.85, y: 3.8, w: 5.98, h: 1.9, isTextBox: true, margin: 0, valign: "top" });
+box(s, 6.85, 5.75, 5.98, 0.8, null, { fill: HEX.dk1 });
 txt(s, [
-  { text: "Takeaway", options: { bold: true, color: "A8DADC", fontSize: 14, breakLine: true } },
-  { text: "The learned gate is a cheaper router on familiar task types, but it does not transfer to new formats. Next: a learned + confidence hybrid gate.", options: { color: HEX.lt1, fontSize: 12 } },
-], 7.65, 4.5, 5.0, 1.15, { fs: 12, valign: "middle" });
-s.addNotes(`[5 · Multi-seed chart and limitations, ~25 s]
-On the right, the chart shows how much the chosen threshold changes when we only reshuffle the validation split: up to 37 points on word math. So a single threshold isn't reliable, and we compare gates at equal amounts of reasoning instead.
-One caution: the sentiment and inference drops hold across splits, but our test set is too small to confirm them, and differences of one or two points are within noise.
-
-[6 · Takeaway, ~15 s]
-So this design gives us results we can trust, because nothing overlaps and we check for luck. What it tells us is that the learned gate is a cheaper router on familiar tasks, but it doesn't transfer to new formats. Next, we'll pair it with the confidence gate as a safety net.`);
+  { text: "Takeaway  ", options: { bold: true, color: "A8DADC" } },
+  { text: "Learning when to reason does not automatically mean generalising when to reason.", options: { color: HEX.lt1 } },
+], 7.05, 5.75, 5.6, 0.8, { fs: 12.5, valign: "middle" });
+s.addNotes(`[Conclusion · ~45 s]
+So what does this mean? The learned gate learns patterns from its training tasks. Those patterns don't hold on unseen tasks, and on word math the gate is at chance. That motivates our next experiment: a hybrid gate that combines calibrated confidence with the learned score. We haven't tested that yet; it's the next step.
+How reliable is this? The chart shows the chosen threshold moves a lot between seeds, especially on word math, so we compare gates at equal reasoning budgets. The sentiment and inference drops hold across seeds, but our test set is too small to confirm them on its own. The main limitations are one backbone, a linear gate only, and few rescue examples.
+Our takeaway: learning when to reason does not automatically mean generalising when to reason.`);
 
 (async () => {
   await pres.writeFile({ fileName: OUT });
