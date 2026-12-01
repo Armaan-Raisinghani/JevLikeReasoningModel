@@ -1,6 +1,6 @@
 // Builds gracy/slides/JEV_LOTO_OnePage.pptx: one-page LOTO experiment slide.
 // Usage: npm install pptxgenjs && node gracy/slides/build_loto_slides.js
-// All numbers are taken from gracy/results/*.csv, gracy/logs/*.log and het/github_ready/metrics.
+// All numbers are taken from gracy/results/*.csv, gracy/logs/*.log.
 const pptxgen = require("pptxgenjs");
 // Optional: set APPLY_THEME to the path of an apply_theme.js helper to write theme colours into the file.
 const path = require("path");
@@ -106,41 +106,36 @@ s.background = { color: HEX.lt1 };
 txt(s, "LOTO EXPERIMENT · JEV", 0.5, 0.2, 6, 0.25, { fs: 11, bold: true, color: HEX.accent1 });
 s.addText("Does the learned gate still work on tasks it never trained on?", { x: 0.5, y: 0.42, w: 12.3, h: 0.5, isTextBox: true, margin: 0, fontSize: 24, bold: true, color: HEX.dk1, fontFace: THEME.headFontFace });
 
-// ---------------- Flowchart: how this differs ----------------
-txt(s, "Where this experiment fits: same backbone, different question", 0.5, 1.0, 9, 0.26, { fs: 12, bold: true, color: HEX.accent1 });
-// shared stem
-const stemX = 0.5, stemW = 2.35, stemY = 1.35;
-txt(s, "SHARED PIPELINE", stemX, stemY, stemW, 0.2, { fs: 8.5, bold: true, color: MUTED });
-[["5 tasks · 500 / 150 / 250 per task", HEX.lt2, HEX.dk1], ["Qwen3-1.7B + LoRA (2 epochs)", HEX.dk1, HEX.lt1], ["Fast + reasoning predictions\n(val 750 · test 1,250)", HEX.lt2, HEX.dk1]].forEach(([t, f, c], i) => {
-  const y = stemY + 0.25 + i * 0.68;
-  box(s, stemX, y, stemW, 0.5, t, { fs: 9.5, fill: f, color: c, bold: f === HEX.dk1 });
-  if (i < 2) arrow(s, stemX + stemW / 2, y + 0.5, stemX + stemW / 2, y + 0.68);
-});
-// lanes
-const laneX = 3.25, labW = 1.55, stW = 1.82, gap = 0.18;
-const lanes = [
-  { y: 1.3, h: 0.56, label: "Gitanjali\nbaseline", lf: HEX.dk2, lc: HEX.lt1, sf: HEX.lt2, steps: ["Fit T and gate on the same 600 val rows", "Gate sees all 4 seen tasks", "Thresholds only swept on test (descriptive)", "Open question: does the gate transfer?"] },
-  { y: 1.98, h: 0.56, label: "het\nBrier follow-up", lf: HEX.accent3, lc: HEX.lt1, sf: HEX.lt2, steps: ["Retrain LoRA + Brier penalty (1 epoch)", "Same splits and traces", "Fast ECE 0.083 → 0.045", "Changes the model, not the gate"] },
-  { y: 2.66, h: 0.72, label: "This work\nLOTO", lf: HEX.accent1, lc: HEX.lt1, sf: "D9F0EC", steps: ["No retraining: reuse frozen predictions", "4-way disjoint split: T / gate / τ* / test", "Leave one seen task out (B–E); word math out of all", "τ* on val · matched escalation · 5 seeds · significance"] },
+// ---------------- Flowchart: the LOTO protocol ----------------
+txt(s, "How the experiment works", 0.5, 1.0, 9, 0.26, { fs: 12, bold: true, color: HEX.accent1 });
+const fy = 1.4, fh = 0.95, fw = 1.6, fg = 0.18;
+const steps = [
+  ["Frozen predictions\nQwen3-1.7B + LoRA\nval 750 · test 1,250", HEX.dk1, HEX.lt1, true],
+  ["Leave one task out\nA: none · B–E: drop one\nword math always out", HEX.accent1, HEX.lt1, true],
+  ["val_temp · 30 / task\nfit temperature T", "FBF1D3", HEX.dk1, false],
+  ["val_gate_train · 75 / task\nfit gate on rescue labels", "D9F0EC", HEX.dk1, false],
+  ["val_thresh · 45 / task\nchoose τ* (within 3 pts of always-reason)", "F9DED6", HEX.dk1, false],
+  ["Test · 250 / task\nleft-out task + word math", HEX.lt2, HEX.dk1, false],
+  ["Compare\nvs Config A · vs confidence gate · vs chance", HEX.dk2, HEX.lt1, true],
 ];
-lanes.forEach((L) => {
-  const yc = L.y + L.h / 2;
-  // connector from stem
-  seg(s, stemX + stemW, stemY + 0.25 + 2 * 0.68 + 0.25, stemX + stemW + 0.18, stemY + 0.25 + 2 * 0.68 + 0.25);
-  seg(s, stemX + stemW + 0.18, 1.58, stemX + stemW + 0.18, stemY + 0.25 + 2 * 0.68 + 0.25);
-  arrow(s, stemX + stemW + 0.18, yc, laneX, yc);
-  box(s, laneX, L.y, labW, L.h, L.label, { fs: 10, bold: true, fill: L.lf, color: L.lc });
-  L.steps.forEach((t, i) => {
-    const x = laneX + labW + gap + i * (stW + gap);
-    box(s, x, L.y, stW, L.h, t, { fs: 9, fill: L.sf, color: HEX.dk1, bold: L.label.startsWith("This") && i === 2 });
-    arrow(s, x - gap, yc, x, yc);
-  });
+steps.forEach(([t, f, c, b], i) => {
+  const x = 0.5 + i * (fw + fg);
+  box(s, x, fy, fw, fh, t, { fs: 9, fill: f, color: c, bold: b });
+  if (i < steps.length - 1) arrow(s, x + fw, fy + fh / 2, x + fw + fg, fy + fh / 2);
 });
-s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: laneX - 0.06, y: 2.6, w: 12.83 - laneX + 0.06 + 0.02, h: 0.84, rectRadius: 0.08, fill: { type: "none" }, line: { color: HEX.accent1, width: 1.5 } });
-txt(s, "The gate itself is unchanged: scaled, class-balanced logistic regression on 2,052 fast-pass features, predicting rescue (fast wrong, reasoning right).", 3.25, 3.5, 9.6, 0.25, { fs: 9, italic: true, color: MUTED });
+// disjoint bracket over the three validation slices
+const vx0 = 0.5 + 2 * (fw + fg), vx1 = 0.5 + 4 * (fw + fg) + fw;
+txt(s, "disjoint validation slices: no row is used twice", vx0, fy - 0.24, vx1 - vx0, 0.2, { fs: 8.5, bold: true, color: MUTED, align: "center" });
+// repeat loop
+const lastX = 0.5 + 6 * (fw + fg) + fw / 2, secX = 0.5 + 1 * (fw + fg) + fw / 2, ly = fy + fh + 0.3;
+seg(s, lastX, fy + fh, lastX, ly, HEX.accent1);
+seg(s, lastX, ly, secX, ly, HEX.accent1);
+arrow(s, secX, ly, secX, fy + fh, HEX.accent1);
+box(s, 3.7, ly - 0.17, 6.0, 0.34, "Repeat for 5 configurations (A–E) × 5 split seeds (2026–2030) → Welch t-test + test-set CIs", { fs: 9.5, bold: true, fill: HEX.lt1, line: HEX.accent1, color: TEAL_TXT });
+txt(s, "Gate: scaled, class-balanced logistic regression on 2,052 fast-pass features (max p, margin, entropy, #options, 2,048-d hidden state), predicting rescue = fast wrong, reasoning right. Control: same protocol on the untuned backbone.", 0.5, ly + 0.28, 12.3, 0.25, { fs: 9, italic: true, color: MUTED });
 
 // ---------------- Row 2 ----------------
-const r2 = 3.9;
+const r2 = 3.68;
 // hypotheses
 txt(s, "Hypotheses → verdict", 0.5, r2, 4, 0.26, { fs: 12, bold: true, color: HEX.accent1 });
 const hyp = [
@@ -149,11 +144,11 @@ const hyp = [
   ["H3", "Learned > confidence", "Seen tasks: 74.3% at 7.3% escalated vs 74.0% at 17.4%. With word math, confidence wins: 71.2% vs 66.1%", "In-domain only", "FCE9D2", AMBER_TXT],
 ];
 hyp.forEach(([id, name, desc, v, vf, vc], i) => {
-  const y = r2 + 0.32 + i * 0.8;
-  box(s, 0.5, y, 4.05, 0.72, null, { fill: C.background2 });
-  txt(s, id, 0.6, y, 0.42, 0.72, { fs: 13, bold: true, color: TEAL_TXT, valign: "middle", font: THEME.headFontFace });
-  txt(s, [{ text: name, options: { bold: true, breakLine: true } }, { text: desc, options: { fontSize: 8.5, color: MUTED } }], 1.02, y + 0.02, 2.4, 0.68, { fs: 10, valign: "middle" });
-  box(s, 3.47, y + 0.2, 1.0, 0.32, v, { fs: 8.5, bold: true, fill: vf, color: vc });
+  const y = r2 + 0.32 + i * 0.86;
+  box(s, 0.5, y, 4.05, 0.78, null, { fill: C.background2 });
+  txt(s, id, 0.6, y, 0.42, 0.78, { fs: 13, bold: true, color: TEAL_TXT, valign: "middle", font: THEME.headFontFace });
+  txt(s, [{ text: name, options: { bold: true, breakLine: true } }, { text: desc, options: { fontSize: 8.5, color: MUTED } }], 1.02, y + 0.03, 2.4, 0.72, { fs: 10, valign: "middle" });
+  box(s, 3.47, y + 0.23, 1.0, 0.32, v, { fs: 8.5, bold: true, fill: vf, color: vc });
 });
 
 // H1 chart with seed means
@@ -162,15 +157,15 @@ txt(s, "Leave-one-out · 5-seed mean ROC-AUC on the left-out task", 4.8, r2, 4.1
 s.addChart(pres.charts.BAR, [
   { name: "Config A (saw task)", labels: ["Sentiment\np < .001", "Inference\np = .04", "Science\np = .75", "Gen. know.\np = .12"], values: [0.907, 0.697, 0.775, 0.670] },
   { name: "LOTO (task left out)", labels: ["Sentiment\np < .001", "Inference\np = .04", "Science\np = .75", "Gen. know.\np = .12"], values: [0.690, 0.620, 0.786, 0.705] },
-], Object.assign({}, cBase, { x: 4.75, y: r2 + 0.26, w: 4.15, h: 2.3, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent1], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 8, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0.5, valAxisMaxVal: 1.0, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b" }));
+], Object.assign({}, cBase, { x: 4.75, y: r2 + 0.26, w: 4.15, h: 2.55, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent1], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 8, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0.5, valAxisMaxVal: 1.0, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b" }));
 
 // multi-seed tau stability
 txt(s, "Multi-seed · how much τ* moves between seeds", 9.1, r2, 3.8, 0.26, { fs: 10.5, bold: true, color: HEX.dk1 });
 s.addChart(pres.charts.BAR, [
   { name: "All 5 tasks", labels: ["A", "B", "C", "D", "E"], values: [0.162, 0.105, 0.029, 0.161, 0.091] },
   { name: "Word math", labels: ["A", "B", "C", "D", "E"], values: [0.372, 0.237, 0.068, 0.368, 0.181] },
-], Object.assign({}, cBase, { x: 9.05, y: r2 + 0.26, w: 3.8, h: 1.75, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent2], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 7.5, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.45, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b" }));
-txt(s, "Escalation-rate std at τ*. Seeds redraw the val split; test is fixed. τ* is fragile, so gates are compared at matched escalation (20% std only 0.4–0.6 pts).", 9.1, r2 + 2.03, 3.75, 0.55, { fs: 8.5, color: MUTED });
+], Object.assign({}, cBase, { x: 9.05, y: r2 + 0.26, w: 3.8, h: 2.0, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent2], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 7.5, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.45, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b" }));
+txt(s, "Escalation-rate std at τ*. Seeds redraw the val split; test is fixed. τ* is fragile, so gates are compared at matched escalation (20% std only 0.4–0.6 pts).", 9.1, r2 + 2.3, 3.75, 0.55, { fs: 8.5, color: MUTED });
 
 // ---------------- Row 3 ----------------
 const r3 = 6.62;
@@ -186,9 +181,8 @@ txt(s, [
 ], 9.17, r3, 3.6, 0.68, { fs: 9, valign: "middle" });
 
 s.addNotes(`[~2 min]
-This experiment builds on the shared pipeline: same five tasks, same splits, same LoRA-tuned Qwen3-1.7B and its fast and reasoning predictions.
-Gitanjali's baseline trained the gate on all four seen tasks, fitted temperature and gate on the same validation rows, and only swept thresholds on the test set, so it never asked whether the gate transfers. het's follow-up retrained the model with a Brier penalty, which improved calibration but left the gate unchanged.
-Our experiment retrains nothing. It changes how the gate is evaluated: a four-way split so temperature, gate, threshold and test never overlap; five gates that each leave one seen task out; word math held out from all; thresholds chosen on validation; and five split seeds with significance tests.
+This experiment asks whether our learned gate still works on a task it never trained on. We don't retrain the model; we reuse its frozen fast and reasoning predictions.
+For each configuration we leave one seen task out (Config A leaves none) and keep word math out of every gate. The remaining validation data is split three ways with no overlap: 30 questions per task to fit the temperature, 75 to train the gate on rescue labels, and 45 to choose the threshold. We then test on the left-out task and on word math, and compare against Config A, the confidence gate, and chance. We repeat this for five configurations and five split seeds, and test significance.
 Results: H1 is partial. Across five seeds, science and general knowledge show no significant difference from the gate that saw them, so they transfer, while sentiment and inference drop. H2 is not supported: no gate is above chance on word math. H3 holds in-domain only: on seen tasks the learned gate matches confidence with far fewer reasoning calls, but once word math is added, confidence wins.
 The multi-seed chart shows the chosen threshold moves a lot between seeds, especially on word math, which is why we compare gates at matched escalation rates. The sentiment and inference drops are robust to the split but not confirmed by the test set, and single-task accuracy gaps are within noise.
 Takeaway: the learned gate is a cheaper router for familiar task types, but needs a confidence fallback for new ones.`);
