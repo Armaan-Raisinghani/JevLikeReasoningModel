@@ -209,3 +209,10 @@ python3.11 -m venv .venv
 - **LOTO Generalisation Experiment (`gracy/`)**: Executed `2026-11-26`.
 - **Primary Seed**: `2026` (partitioning, `LogisticRegression`, verification).
 - **Multi-seed robustness check**: Seeds `[2026, 2027, 2028, 2029, 2030]` saved in [`results/robustness_multiseed.csv`](results/robustness_multiseed.csv).
+
+---
+
+## 15. Statistical Significance and Slides
+
+- **Significance analysis**: [`documentation/significance_analysis.md`](documentation/significance_analysis.md) separates validation-split noise (Welch t-test across the 5 seeds) from test-set noise (Hanley–McNeil 95% CI on rescue ROC-AUC). Reproduce with `python gracy/scripts/significance_tests.py`, which writes `results/significance_tests.csv`. Headline: the science and general-knowledge LOTO gates are statistically indistinguishable from Config A; the inference drop is borderline (p = 0.04 across seeds, overlapping test CIs); no configuration is above chance on word math.
+- **Slides**: [`slides/JEV_LOTO_Experiment.pptx`](slides/JEV_LOTO_Experiment.pptx) (PDF alongside) has three slides: (1) one-slide summary with hypotheses, architecture flowchart, results, limitations; (2) LOTO protocol and per-configuration partitions; (3) multi-seed robustness and significance. Regenerate with `node gracy/slides/build_loto_slides.js` (requires `pptxgenjs`).
