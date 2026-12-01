@@ -221,12 +221,25 @@ txt(s, [
   { text: "The gate is a cheaper router on familiar task types, but does not transfer to new formats. Next: learned + confidence hybrid.", options: { color: HEX.lt1 } },
 ], 9.17, r3, 3.6, 0.68, { fs: 9, valign: "middle" });
 
-s.addNotes(`[~2 min]
-This experiment asks whether our learned gate still works on a task it never trained on. We don't retrain the model; we reuse its frozen fast and reasoning predictions.
-For each configuration we leave one seen task out (Config A leaves none) and keep word math out of every gate. The remaining validation data is split three ways with no overlap: 30 questions per task to fit the temperature, 75 to train the gate on rescue labels, and 45 to choose the threshold. We then test on the left-out task and on word math, and compare against Config A, the confidence gate, and chance. We repeat this for five configurations and five split seeds, and test significance.
-The table shows the five experiments. Config A is the reference. Leaving out science or general knowledge makes no significant difference, so those transfer. Leaving out sentiment hurts ranking, and leaving out inference means the gate does not transfer, because inference holds most of the rescue examples. On word math, no configuration is above chance; Config E only scores well by escalating most questions. Compared with the confidence gate, the learned gate matches accuracy with far fewer reasoning calls on seen tasks, but loses once word math is included.
-The multi-seed chart shows the chosen threshold moves a lot between seeds, especially on word math, which is why we compare gates at matched escalation rates. The sentiment and inference drops are robust to the split but not confirmed by the test set, and single-task accuracy gaps are within noise.
-Takeaway: the learned gate is a cheaper router for familiar task types, but needs a confidence fallback for new ones.`);
+s.addNotes(`[0:00, intro, ~15 s]
+This slide tests one part of our architecture: the learned gate that decides when the model should think before answering. The question is simple. Does that gate still work on a task it was never trained on?
+
+[Flowchart, ~40 s]
+We don't retrain anything. We start from the frozen predictions of our LoRA-tuned Qwen3-1.7B. Then we leave one task out of the gate's training. Config A sees all four seen tasks, and Configs B to E each drop one. Word math is never shown to any gate.
+The remaining validation data is split three ways, and no question is used twice. Thirty per task calibrate the model's confidence. Seventy-five train the gate to spot rescue cases, where the quick answer is wrong but reasoning gets it right. Forty-five choose the threshold. We then test on the left-out task and on word math. We repeat this for all five configurations and five random splits.
+
+[Table, ~45 s]
+Here are the five experiments. When we leave out science or general knowledge, the gate ranks questions just as well as the gate that saw them. The p-values are 0.75 and 0.12, so there's no real difference, and those tasks transfer.
+Leaving out sentiment hurts the ranking. Leaving out inference breaks transfer, because inference holds almost half of all rescue examples.
+On word math, no configuration beats chance. Config E reaches 56 percent only because it sends 85 percent of the questions to reasoning.
+Against the confidence gate, on familiar tasks our gate matches its accuracy with about 2.4 times fewer reasoning calls. Once word math is included, though, confidence wins.
+
+[Chart and limitations, ~25 s]
+The chart shows how much the chosen threshold moves between random splits, up to 37 points on word math. That's why we compare gates at equal escalation rates instead of trusting one threshold.
+The sentiment and inference drops hold across splits, but our test set is too small to confirm them, and gaps of one or two points are within noise.
+
+[Takeaway, ~10 s]
+So the learned gate is a cheaper router on familiar tasks, but it doesn't carry over to new task formats. Next, we'll pair it with the confidence gate as a fallback.`);
 
 (async () => {
   await pres.writeFile({ fileName: OUT });
