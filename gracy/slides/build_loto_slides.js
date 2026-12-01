@@ -1,11 +1,11 @@
-// Builds gracy/slides/JEV_LOTO_OnePage.pptx: one-page LOTO experiment slide.
+// Builds gracy/slides/JEV_LOTO_Experiment.pptx: 3-slide LOTO experiment (method, results, reliability).
 // Usage: npm install pptxgenjs && node gracy/slides/build_loto_slides.js
 // All numbers are taken from gracy/results/*.csv, gracy/logs/*.log.
 const pptxgen = require("pptxgenjs");
 // Optional: set APPLY_THEME to the path of an apply_theme.js helper to write theme colours into the file.
 const path = require("path");
 const applyTheme = process.env.APPLY_THEME ? require(process.env.APPLY_THEME).applyTheme : async () => {};
-const OUT = path.join(__dirname, "JEV_LOTO_OnePage.pptx");
+const OUT = path.join(__dirname, "JEV_LOTO_Experiment.pptx");
 
 // Palette taken from generate_plots.py so slides and figures match
 const THEME = {
@@ -98,132 +98,57 @@ const chartText = {
 };
 
 
-// ================= ONE-PAGE EXPERIMENT (13.33 x 7.5) =================
+// ================= LOTO EXPERIMENT · 3 SLIDES (13.33 x 7.5) =================
 pres.addSection({ title: "LOTO experiment" });
-const s = pres.addSlide({ sectionTitle: "LOTO experiment" });
-s.background = { color: HEX.lt1 };
+function header(sl, kicker, title) {
+  sl.background = { color: HEX.lt1 };
+  txt(sl, kicker, 0.5, 0.25, 8, 0.28, { fs: 12, bold: true, color: HEX.accent1 });
+  sl.addText(title, { x: 0.5, y: 0.52, w: 12.3, h: 0.6, isTextBox: true, margin: 0, fontSize: 28, bold: true, color: HEX.dk1, fontFace: THEME.headFontFace });
+  txt(sl, "JEV · Leave-one-task-out gate experiment", 0.5, 7.1, 6, 0.22, { fs: 9, color: MUTED });
+}
 
-txt(s, "LOTO EXPERIMENT · JEV", 0.5, 0.2, 6, 0.25, { fs: 11, bold: true, color: HEX.accent1 });
-s.addText("Does the learned gate still work on tasks it never trained on?", { x: 0.5, y: 0.42, w: 12.3, h: 0.5, isTextBox: true, margin: 0, fontSize: 24, bold: true, color: HEX.dk1, fontFace: THEME.headFontFace });
+// ---------------- SLIDE 1 · why and how ----------------
+let s = pres.addSlide({ sectionTitle: "LOTO experiment" });
+header(s, "LOTO EXPERIMENT · 1 / 3", "Does the learned gate still work on tasks it never trained on?");
+box(s, 0.5, 1.4, 6.05, 1.55, null, { fill: "FBEAE5" });
+txt(s, "Gap in the earlier evaluation", 0.7, 1.5, 5.7, 0.3, { fs: 14, bold: true, color: CORAL_TXT });
+s.addText(bullets([
+  "Gate trained and tested on the same 4 tasks: general rule or memorised?",
+  "Confidence and gate fitted on the same 600 validation rows",
+  "Threshold only swept on the test set, never chosen in advance",
+], 12), { x: 0.7, y: 1.85, w: 5.7, h: 1.05, isTextBox: true, margin: 0, valign: "top" });
+box(s, 6.78, 1.4, 6.05, 1.55, null, { fill: "E3F4F1" });
+txt(s, "Intuition", 6.98, 1.5, 5.7, 0.3, { fs: 14, bold: true, color: TEAL_TXT });
+txt(s, [
+  { text: "If the gate has learned ", options: {} }, { text: "when reasoning helps", options: { bold: true } },
+  { text: ", that skill should not depend on the task. Hide one task, test on it, and keep every step on separate data: if accuracy holds, the gate generalises.", options: {} },
+], 6.98, 1.88, 5.7, 1.0, { fs: 12 });
 
-// ---------------- Flowchart: the LOTO protocol ----------------
-txt(s, "How the experiment works", 0.5, 1.0, 9, 0.26, { fs: 12, bold: true, color: HEX.accent1 });
-const fy = 1.4, fh = 0.95, fw = 1.6, fg = 0.18;
+txt(s, "How the experiment works", 0.5, 3.2, 9, 0.3, { fs: 14, bold: true, color: HEX.accent1 });
+const fy = 3.85, fh = 1.2, fw = 1.6, fg = 0.18;
 const steps = [
   ["Frozen predictions\nQwen3-1.7B + LoRA\nval 750 · test 1,250", HEX.dk1, HEX.lt1, true],
   ["Leave one task out\nA: none · B–E: drop one\nword math always out", HEX.accent1, HEX.lt1, true],
-  ["val_temp · 30 / task\nfit temperature T", "FBF1D3", HEX.dk1, false],
-  ["val_gate_train · 75 / task\nfit gate on rescue labels", "D9F0EC", HEX.dk1, false],
-  ["val_thresh · 45 / task\nchoose τ* (within 3 pts of always-reason)", "F9DED6", HEX.dk1, false],
-  ["Test · 250 / task\nleft-out task + word math", HEX.lt2, HEX.dk1, false],
-  ["Compare\nvs Config A · vs confidence gate · vs chance", HEX.dk2, HEX.lt1, true],
+  ["val_temp\n30 / task\nfit temperature T", "FBF1D3", HEX.dk1, false],
+  ["val_gate_train\n75 / task\nfit gate on rescue labels", "D9F0EC", HEX.dk1, false],
+  ["val_thresh\n45 / task\nchoose τ*", "F9DED6", HEX.dk1, false],
+  ["Test\n250 / task\nleft-out task + word math", HEX.lt2, HEX.dk1, false],
+  ["Compare\nvs Config A\nvs confidence gate\nvs chance", HEX.dk2, HEX.lt1, true],
 ];
 steps.forEach(([t, f, c, b], i) => {
   const x = 0.5 + i * (fw + fg);
-  box(s, x, fy, fw, fh, t, { fs: 9, fill: f, color: c, bold: b });
+  box(s, x, fy, fw, fh, t, { fs: 10, fill: f, color: c, bold: b });
   if (i < steps.length - 1) arrow(s, x + fw, fy + fh / 2, x + fw + fg, fy + fh / 2);
 });
-// disjoint bracket over the three validation slices
 const vx0 = 0.5 + 2 * (fw + fg), vx1 = 0.5 + 4 * (fw + fg) + fw;
-txt(s, "disjoint validation slices: no row is used twice", vx0, fy - 0.24, vx1 - vx0, 0.2, { fs: 8.5, bold: true, color: MUTED, align: "center" });
-// repeat loop
-const lastX = 0.5 + 6 * (fw + fg) + fw / 2, secX = 0.5 + 1 * (fw + fg) + fw / 2, ly = fy + fh + 0.3;
+s.addShape(pres.shapes.LINE, { x: vx0, y: fy - 0.12, w: vx1 - vx0, h: 0, line: { color: MUTED, width: 1 } });
+txt(s, "disjoint validation slices: no question is used twice", vx0, fy - 0.4, vx1 - vx0, 0.24, { fs: 9.5, bold: true, color: MUTED, align: "center" });
+const lastX = 0.5 + 6 * (fw + fg) + fw / 2, secX = 0.5 + 1 * (fw + fg) + fw / 2, ly = fy + fh + 0.38;
 seg(s, lastX, fy + fh, lastX, ly, HEX.accent1);
 seg(s, lastX, ly, secX, ly, HEX.accent1);
 arrow(s, secX, ly, secX, fy + fh, HEX.accent1);
-box(s, 3.7, ly - 0.17, 6.0, 0.34, "Repeat for 5 configurations (A–E) × 5 split seeds (2026–2030) → Welch t-test + test-set CIs", { fs: 9.5, bold: true, fill: HEX.lt1, line: HEX.accent1, color: TEAL_TXT });
-txt(s, "Gate: scaled, class-balanced logistic regression on 2,052 fast-pass features (max p, margin, entropy, #options, 2,048-d hidden state), predicting rescue = fast wrong, reasoning right. Control: same protocol on the untuned backbone.", 0.5, ly + 0.28, 12.3, 0.25, { fs: 9, italic: true, color: MUTED });
-
-// ---------------- Row 2: results table for the five experiments ----------------
-const r2 = 3.3;
-txt(s, "The five experiments (5-seed means)", 0.5, r2, 8.4, 0.26, { fs: 12, bold: true, color: HEX.accent1 });
-// custom-drawn table for full styling control
-const TX = 0.5, TY = r2 + 0.34;
-const cols = [1.95, 2.0, 0.9, 1.55, 0.9, 1.1];
-const cx = cols.reduce((acc, w, i) => (acc.push(acc[i] + w), acc), [TX]);
-const gH = 0.24, hH = 0.46, rH = 0.37;
-const groupBar = (c0, c1, label, col) => {
-  s.addShape(pres.shapes.RECTANGLE, { x: cx[c0] + 0.03, y: TY, w: cx[c1] - cx[c0] - 0.06, h: gH, fill: { color: col }, line: { color: col } });
-  txt(s, label, cx[c0], TY, cx[c1] - cx[c0], gH, { fs: 8.5, bold: true, color: HEX.lt1, align: "center", valign: "middle" });
-};
-groupBar(1, 4, "ON THE HIDDEN SEEN TASK", HEX.accent1);
-groupBar(4, 6, "ON HELD-OUT WORD MATH", HEX.accent2);
-const hy = TY + gH + 0.04;
-s.addShape(pres.shapes.RECTANGLE, { x: TX, y: hy, w: 8.4, h: hH, fill: { color: HEX.dk1 }, line: { color: HEX.dk1 } });
-const heads = [
-  ["Experiment", "gate trained without…"],
-  ["Rescue ranking (ROC-AUC)", null],
-  ["Real drop?", "p, 5 seeds"],
-  ["Accuracy", "20% reasoned · hidden vs saw"],
-  ["Ranking", "0.5 = chance"],
-  ["Accuracy", "% sent to reasoning"],
-];
-heads.forEach(([h, sub], i) => {
-  const runs = [{ text: h, options: { bold: true, color: HEX.lt1, fontSize: 9.5, breakLine: true } }];
-  if (i === 1) runs.push({ text: "■ ", options: { color: "8FB3DE", fontSize: 8 } }, { text: "gate saw task   ", options: { color: "D9E2EC", fontSize: 8 } }, { text: "■ ", options: { color: "6FD3C4", fontSize: 8 } }, { text: "task hidden", options: { color: "D9E2EC", fontSize: 8 } });
-  else runs.push({ text: sub, options: { color: "D9E2EC", fontSize: 8 } });
-  s.addText(runs, { x: cx[i] + (i === 0 ? 0.12 : 0), y: hy, w: cols[i] - (i === 0 ? 0.12 : 0), h: hH, isTextBox: true, margin: 0, align: i === 0 ? "left" : "center", valign: "middle" });
-});
-const rows = [
-  { id: "A", out: "nothing", note: "reference, sees all 4", a: null, p: "—", acc: "—", wm: "0.45", wma: "39.0%", esc: "41%", kind: "ref" },
-  { id: "B", out: "Sentiment", a: 0.907, l: 0.690, p: "yes · <.001", sig: true, acc: "94.1 vs 94.9", d: "−0.8", wm: "0.46", wma: "38.8%", esc: "41%" },
-  { id: "C", out: "Inference", a: 0.697, l: 0.620, p: "yes · .04", sig: true, acc: "57.5 vs 59.8", d: "−2.2", wm: "0.42", wma: "26.6%", esc: "5%" },
-  { id: "D", out: "Science", a: 0.775, l: 0.786, p: "no · .75", acc: "85.5 vs 85.1", d: "+0.4", wm: "0.47", wma: "34.9%", esc: "29%" },
-  { id: "E", out: "General knowledge", a: 0.670, l: 0.705, p: "no · .12", acc: "58.5 vs 58.6", d: "−0.2", wm: "0.51", wma: "55.9%", esc: "85%" },
-];
-rows.forEach((r, i) => {
-  const y = hy + hH + i * rH, ref = r.kind === "ref";
-  s.addShape(pres.shapes.RECTANGLE, { x: TX, y, w: 8.4, h: rH, fill: { color: ref ? "E8EEF5" : (i % 2 ? HEX.lt1 : "F7F9FB") }, line: { color: "E2E8F0", width: 0.5 } });
-  // column dividers between groups
-  [1, 4].forEach((k) => s.addShape(pres.shapes.LINE, { x: cx[k], y, w: 0, h: rH, line: { color: "D5DCE2", width: 0.75 } }));
-  const bc = ref ? HEX.dk2 : HEX.accent1;
-  s.addShape(pres.shapes.OVAL, { x: cx[0] + 0.12, y: y + 0.06, w: 0.25, h: 0.25, fill: { color: bc }, line: { color: bc } });
-  txt(s, r.id, cx[0] + 0.12, y + 0.06, 0.25, 0.25, { fs: 9.5, bold: true, color: HEX.lt1, align: "center", valign: "middle" });
-  txt(s, ref ? [{ text: "nothing  ", options: { bold: true } }, { text: "(reference)", options: { italic: true, color: MUTED, fontSize: 8.5 } }] : r.out, cx[0] + 0.48, y, cols[0] - 0.5, rH, { fs: 9.5, bold: !ref, valign: "middle" });
-  if (r.a === null) {
-    txt(s, "—", cx[1], y, cols[1], rH, { fs: 9.5, color: MUTED, align: "center", valign: "middle" });
-  } else {
-    const bx = cx[1] + 0.15, bw = 1.25, sc = (v) => bw * (v - 0.5) / 0.5;
-    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.08, w: bw, h: 0.21, fill: { color: "EEF2F6" }, line: { color: "EEF2F6" } });
-    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.08, w: sc(r.a), h: 0.09, fill: { color: HEX.dk2 }, line: { color: HEX.dk2 } });
-    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.2, w: sc(r.l), h: 0.09, fill: { color: HEX.accent1 }, line: { color: HEX.accent1 } });
-    txt(s, r.a.toFixed(2), bx + bw + 0.08, y + 0.03, 0.45, 0.17, { fs: 8, color: HEX.dk2 });
-    txt(s, r.l.toFixed(2), bx + bw + 0.08, y + 0.17, 0.45, 0.17, { fs: 8, bold: true, color: TEAL_TXT });
-  }
-  txt(s, r.p, cx[2], y, cols[2], rH, { fs: 9, bold: !!r.sig, color: r.sig ? CORAL_TXT : (ref ? MUTED : TEAL_TXT), align: "center", valign: "middle" });
-  txt(s, ref ? "—" : [{ text: r.acc + "  " }, { text: "(" + r.d + ")", options: { color: MUTED, fontSize: 8.5 } }], cx[3], y, cols[3], rH, { fs: 9.5, color: ref ? MUTED : HEX.dk1, align: "center", valign: "middle" });
-  txt(s, r.wm, cx[4], y, cols[4], rH, { fs: 9.5, bold: true, color: CORAL_TXT, align: "center", valign: "middle" });
-  txt(s, [{ text: r.wma + "  " }, { text: r.esc, options: { color: MUTED, fontSize: 8.5 } }], cx[5], y, cols[5], rH, { fs: 9.5, color: HEX.dk1, align: "center", valign: "middle" });
-});
-const tEnd = hy + hH + rows.length * rH;
-txt(s, [
-  { text: "Word math reference: fast-only 25.6%, always-reason 60.8%. ", options: {} },
-  { text: "Learned vs confidence (A): ", options: { bold: true } },
-  { text: "seen tasks 74.3% at 7.3% escalated vs 74.0% at 17.4%; with word math, confidence wins 71.2% vs 66.1% (seed 2026).", options: {} },
-], 0.5, tEnd + 0.08, 8.4, 0.5, { fs: 9, color: HEX.dk1 });
-
-const cBase = Object.assign({}, chartText, { showTitle: false, catAxisLabelFontSize: 8.5, valAxisLabelFontSize: 8, legendFontSize: 8.5 });
-// multi-seed tau stability
-txt(s, "Multi-seed · how much τ* moves between seeds", 9.1, r2, 3.8, 0.26, { fs: 10.5, bold: true, color: HEX.dk1 });
-s.addChart(pres.charts.BAR, [
-  { name: "All 5 tasks", labels: ["A", "B", "C", "D", "E"], values: [0.162, 0.105, 0.029, 0.161, 0.091] },
-  { name: "Word math", labels: ["A", "B", "C", "D", "E"], values: [0.372, 0.237, 0.068, 0.368, 0.181] },
-], Object.assign({}, cBase, { x: 9.05, y: r2 + 0.26, w: 3.8, h: 2.15, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent2], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 7.5, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.45, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b" }));
-txt(s, "Escalation-rate std at τ*. Seeds redraw the val split; test is fixed. τ* is fragile, so gates are compared at matched escalation (20% std only 0.4–0.6 pts).", 9.1, r2 + 2.42, 3.75, 0.55, { fs: 8.5, color: MUTED });
-
-// ---------------- Row 3 ----------------
-const r3 = 6.62;
-box(s, 0.5, r3, 8.4, 0.68, null, { fill: C.background2 });
-txt(s, [
-  { text: "Significance & limitations  ", options: { bold: true, color: CORAL_TXT } },
-  { text: "p = Welch t-test over 5 split seeds; test-set 95% AUC CIs overlap for sentiment (only 5 rescues) and inference, so those drops are split-robust but not test-confirmed. Accuracy gaps on one task (≤ 2 pts) sit inside ±6-pt test noise. One backbone · 17–33 rescue labels for 2,052 features · linear gate only." },
-], 0.62, r3, 8.2, 0.68, { fs: 8.8, valign: "middle" });
-box(s, 9.05, r3, 3.8, 0.68, null, { fill: HEX.dk1 });
-txt(s, [
-  { text: "Takeaway  ", options: { bold: true, color: "A8DADC" } },
-  { text: "The gate is a cheaper router on familiar task types, but does not transfer to new formats. Next: learned + confidence hybrid.", options: { color: HEX.lt1 } },
-], 9.17, r3, 3.6, 0.68, { fs: 9, valign: "middle" });
-
+box(s, 3.3, ly - 0.2, 6.8, 0.4, "Repeat for 5 configurations (A–E) × 5 split seeds → significance tests", { fs: 11, bold: true, fill: HEX.lt1, line: HEX.accent1, color: TEAL_TXT });
+txt(s, "Gate: class-balanced logistic regression on 2,052 fast-pass features, predicting rescue (fast answer wrong, reasoning right).", 0.5, ly + 0.38, 12.3, 0.28, { fs: 10.5, italic: true, color: MUTED, align: "center" });
 s.addNotes(`[1 · The problem with the previous experiment, ~35 s]
 In our earlier experiment, we trained a learned gate to decide when the model should stop and reason before answering. It looked promising, but the evaluation had three gaps.
 First, the gate was trained and tested on the same four tasks, so we never knew if it had learned a general rule or just memorised those tasks.
@@ -244,18 +169,104 @@ The yellow box uses thirty questions per task to calibrate the model's confidenc
 The green box uses seventy-five per task to train the gate on rescue cases, where the quick answer is wrong but reasoning gets it right.
 The pink box uses forty-five per task to choose the threshold: the lowest amount of reasoning that keeps accuracy within three points of always reasoning.
 Then we test on 250 questions from the hidden task and from word math, and compare against Config A, the simple confidence gate, and random chance.
-The arrow looping back means we repeat everything for all five configurations and five different random splits, and test which differences are statistically real.
+The arrow looping back means we repeat everything for all five configurations and five different random splits, and test which differences are statistically real.`);
 
-[4 · The results table, ~55 s]
+// ---------------- SLIDE 2 · the five experiments ----------------
+s = pres.addSlide({ sectionTitle: "LOTO experiment" });
+header(s, "LOTO EXPERIMENT · 2 / 3", "The five experiments: what transfers and what does not");
+const TX = 0.5, TY = 1.5, k = 12.33 / 8.4;
+const cols = [1.95, 2.0, 0.9, 1.55, 0.9, 1.1].map((w) => w * k);
+const cx = cols.reduce((acc, w, i) => (acc.push(acc[i] + w), acc), [TX]);
+const gH = 0.34, hH = 0.66, rH = 0.62;
+const groupBar = (c0, c1, label, col) => {
+  s.addShape(pres.shapes.RECTANGLE, { x: cx[c0] + 0.04, y: TY, w: cx[c1] - cx[c0] - 0.08, h: gH, fill: { color: col }, line: { color: col } });
+  txt(s, label, cx[c0], TY, cx[c1] - cx[c0], gH, { fs: 11, bold: true, color: HEX.lt1, align: "center", valign: "middle" });
+};
+groupBar(1, 4, "ON THE HIDDEN SEEN TASK", HEX.accent1);
+groupBar(4, 6, "ON HELD-OUT WORD MATH", HEX.accent2);
+const hy = TY + gH + 0.06;
+s.addShape(pres.shapes.RECTANGLE, { x: TX, y: hy, w: 12.33, h: hH, fill: { color: HEX.dk1 }, line: { color: HEX.dk1 } });
+const heads = [["Experiment", "gate trained without…"], ["Rescue ranking (ROC-AUC)", null], ["Real drop?", "p, 5 seeds"], ["Accuracy", "20% reasoned · hidden vs saw"], ["Ranking", "0.5 = chance"], ["Accuracy", "% sent to reasoning"]];
+heads.forEach(([h, sub], i) => {
+  const runs = [{ text: h, options: { bold: true, color: HEX.lt1, fontSize: 12, breakLine: true } }];
+  if (i === 1) runs.push({ text: "■ ", options: { color: "8FB3DE", fontSize: 10 } }, { text: "gate saw task    ", options: { color: "D9E2EC", fontSize: 10 } }, { text: "■ ", options: { color: "6FD3C4", fontSize: 10 } }, { text: "task hidden", options: { color: "D9E2EC", fontSize: 10 } });
+  else runs.push({ text: sub, options: { color: "D9E2EC", fontSize: 10 } });
+  s.addText(runs, { x: cx[i] + (i === 0 ? 0.2 : 0), y: hy, w: cols[i] - (i === 0 ? 0.2 : 0), h: hH, isTextBox: true, margin: 0, align: i === 0 ? "left" : "center", valign: "middle" });
+});
+const rows = [
+  { id: "A", out: "nothing", a: null, p: "—", acc: "—", wm: "0.45", wma: "39.0%", esc: "41%", kind: "ref" },
+  { id: "B", out: "Sentiment", a: 0.907, l: 0.690, p: "yes · <.001", sig: true, acc: "94.1 vs 94.9", d: "−0.8", wm: "0.46", wma: "38.8%", esc: "41%" },
+  { id: "C", out: "Inference", a: 0.697, l: 0.620, p: "yes · .04", sig: true, acc: "57.5 vs 59.8", d: "−2.2", wm: "0.42", wma: "26.6%", esc: "5%" },
+  { id: "D", out: "Science", a: 0.775, l: 0.786, p: "no · .75", acc: "85.5 vs 85.1", d: "+0.4", wm: "0.47", wma: "34.9%", esc: "29%" },
+  { id: "E", out: "General knowledge", a: 0.670, l: 0.705, p: "no · .12", acc: "58.5 vs 58.6", d: "−0.2", wm: "0.51", wma: "55.9%", esc: "85%" },
+];
+rows.forEach((r, i) => {
+  const y = hy + hH + i * rH, ref = r.kind === "ref";
+  s.addShape(pres.shapes.RECTANGLE, { x: TX, y, w: 12.33, h: rH, fill: { color: ref ? "E8EEF5" : (i % 2 ? HEX.lt1 : "F7F9FB") }, line: { color: "E2E8F0", width: 0.5 } });
+  [1, 4].forEach((kk) => s.addShape(pres.shapes.LINE, { x: cx[kk], y, w: 0, h: rH, line: { color: "D5DCE2", width: 0.75 } }));
+  const bc = ref ? HEX.dk2 : HEX.accent1;
+  s.addShape(pres.shapes.OVAL, { x: cx[0] + 0.2, y: y + 0.13, w: 0.36, h: 0.36, fill: { color: bc }, line: { color: bc } });
+  txt(s, r.id, cx[0] + 0.2, y + 0.13, 0.36, 0.36, { fs: 12, bold: true, color: HEX.lt1, align: "center", valign: "middle" });
+  txt(s, ref ? [{ text: "nothing  ", options: { bold: true } }, { text: "(reference)", options: { italic: true, color: MUTED, fontSize: 11 } }] : r.out, cx[0] + 0.72, y, cols[0] - 0.75, rH, { fs: 12.5, bold: !ref, valign: "middle" });
+  if (r.a === null) {
+    txt(s, "—", cx[1], y, cols[1], rH, { fs: 12, color: MUTED, align: "center", valign: "middle" });
+  } else {
+    const bx = cx[1] + 0.25, bw = 1.9, sc = (v) => bw * (v - 0.5) / 0.5;
+    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.13, w: bw, h: 0.36, fill: { color: "EEF2F6" }, line: { color: "EEF2F6" } });
+    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.14, w: sc(r.a), h: 0.15, fill: { color: HEX.dk2 }, line: { color: HEX.dk2 } });
+    s.addShape(pres.shapes.RECTANGLE, { x: bx, y: y + 0.33, w: sc(r.l), h: 0.15, fill: { color: HEX.accent1 }, line: { color: HEX.accent1 } });
+    txt(s, r.a.toFixed(2), bx + bw + 0.1, y + 0.06, 0.6, 0.25, { fs: 10.5, color: HEX.dk2 });
+    txt(s, r.l.toFixed(2), bx + bw + 0.1, y + 0.29, 0.6, 0.25, { fs: 10.5, bold: true, color: TEAL_TXT });
+  }
+  txt(s, r.p, cx[2], y, cols[2], rH, { fs: 12, bold: !!r.sig, color: r.sig ? CORAL_TXT : (ref ? MUTED : TEAL_TXT), align: "center", valign: "middle" });
+  txt(s, ref ? "—" : [{ text: r.acc + "  " }, { text: "(" + r.d + ")", options: { color: MUTED, fontSize: 11 } }], cx[3], y, cols[3], rH, { fs: 12.5, color: ref ? MUTED : HEX.dk1, align: "center", valign: "middle" });
+  txt(s, r.wm, cx[4], y, cols[4], rH, { fs: 12.5, bold: true, color: CORAL_TXT, align: "center", valign: "middle" });
+  txt(s, [{ text: r.wma + "  " }, { text: r.esc, options: { color: MUTED, fontSize: 11 } }], cx[5], y, cols[5], rH, { fs: 12.5, color: HEX.dk1, align: "center", valign: "middle" });
+});
+const tEnd = hy + hH + rows.length * rH;
+const cards = [
+  ["Transfers", "Science and general knowledge: no real difference from the gate that saw them.", "E3F4F1", TEAL_TXT],
+  ["Does not transfer", "Inference holds 48% of rescue examples; without it the gate barely reasons. Word math is never above chance.", "FBEAE5", CORAL_TXT],
+  ["vs confidence gate", "Seen tasks: same accuracy with 2.4× fewer reasoning calls. With word math, confidence wins (71.2% vs 66.1%).", "EEF2F6", HEX.dk2],
+];
+cards.forEach(([h, b, f, c], i) => {
+  const x = 0.5 + i * 4.18, y = tEnd + 0.3;
+  box(s, x, y, 3.97, 1.0, null, { fill: f });
+  txt(s, [{ text: h, options: { bold: true, color: c, fontSize: 12.5, breakLine: true } }, { text: b, options: { fontSize: 10.5 } }], x + 0.18, y + 0.06, 3.65, 0.9, { fs: 11, valign: "middle" });
+});
+s.addNotes(`[4 · The results table, ~55 s]
 The table shows the five experiments.
 The bars compare how well the gate ranks rescue cases. Navy is the gate that saw the task, teal is the gate that never saw it.
 For science and general knowledge, the teal bar matches or beats the navy one, with p-values of 0.75 and 0.12, so there is no real difference. The gate transfers to these tasks.
 For sentiment, ranking drops, but accuracy stays at about 94 percent, because the quick answer is already right almost every time.
 For inference, the gate does not transfer. Inference holds almost half of all rescue examples, so without it the gate has too little to learn from and becomes too cautious to reason.
 The orange columns show word math. Every configuration is at or below chance. Config E's 56 percent only comes from sending 85 percent of questions to reasoning.
-Against the confidence gate, on familiar tasks our gate reaches the same accuracy with about 2.4 times fewer reasoning calls. With word math, the confidence gate wins.
+Against the confidence gate, on familiar tasks our gate reaches the same accuracy with about 2.4 times fewer reasoning calls. With word math, the confidence gate wins.`);
 
-[5 · Multi-seed chart and limitations, ~25 s]
+// ---------------- SLIDE 3 · reliability ----------------
+s = pres.addSlide({ sectionTitle: "LOTO experiment" });
+header(s, "LOTO EXPERIMENT · 3 / 3", "How reliable are these results?");
+txt(s, "The chosen threshold moves a lot between seeds", 0.5, 1.4, 6.5, 0.3, { fs: 14, bold: true, color: HEX.accent1 });
+s.addChart(pres.charts.BAR, [
+  { name: "All 5 tasks", labels: ["A", "B", "C", "D", "E"], values: [0.162, 0.105, 0.029, 0.161, 0.091] },
+  { name: "Word math", labels: ["A", "B", "C", "D", "E"], values: [0.372, 0.237, 0.068, 0.368, 0.181] },
+], Object.assign({}, chartText, { x: 0.5, y: 1.8, w: 6.6, h: 3.9, barDir: "col", barGrouping: "clustered", barGapWidthPct: 50, chartColors: [HEX.dk2, HEX.accent2], showTitle: true, title: "Std of the share of questions sent to reasoning, across 5 seeds", titleFontSize: 11, showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 10, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt", dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 0.45, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0", catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, showLegend: true, legendPos: "b", legendFontSize: 11 }));
+txt(s, "Seeds only reshuffle the validation split; the test set stays fixed. Because τ* is this fragile, gates are compared at equal amounts of reasoning (20% std just 0.4–0.6 pts).", 0.5, 5.8, 6.6, 0.7, { fs: 11, color: MUTED });
+const rc = [
+  ["What counts as significant", "p < 0.05 in a Welch t-test across 5 seeds, checked against 95% test-set intervals. The sentiment and inference drops hold across seeds, but the test set is too small to confirm them (only 5 sentiment rescues).", HEX.lt2, HEX.accent1],
+  ["Limitations", "One backbone and one set of predictions · 17–33 rescue examples for 2,052 features · linear gate only · single-task accuracy gaps (≤ 2 pts) sit inside test noise (±6 pts).", "FBEAE5", CORAL_TXT],
+];
+rc.forEach(([h, b, f, c], i) => {
+  const y = 1.4 + i * 1.5;
+  box(s, 7.45, y, 5.38, 1.32, null, { fill: f });
+  txt(s, [{ text: h, options: { bold: true, color: c, fontSize: 14, breakLine: true } }, { text: b, options: { fontSize: 11.5 } }], 7.65, y + 0.1, 5.0, 1.15, { fs: 12, valign: "top" });
+});
+box(s, 7.45, 4.45, 5.38, 1.25, null, { fill: HEX.dk1 });
+txt(s, [
+  { text: "Takeaway", options: { bold: true, color: "A8DADC", fontSize: 14, breakLine: true } },
+  { text: "The learned gate is a cheaper router on familiar task types, but it does not transfer to new formats. Next: a learned + confidence hybrid gate.", options: { color: HEX.lt1, fontSize: 12 } },
+], 7.65, 4.5, 5.0, 1.15, { fs: 12, valign: "middle" });
+s.addNotes(`[5 · Multi-seed chart and limitations, ~25 s]
 On the right, the chart shows how much the chosen threshold changes when we only reshuffle the validation split: up to 37 points on word math. So a single threshold isn't reliable, and we compare gates at equal amounts of reasoning instead.
 One caution: the sentiment and inference drops hold across splits, but our test set is too small to confirm them, and differences of one or two points are within noise.
 
