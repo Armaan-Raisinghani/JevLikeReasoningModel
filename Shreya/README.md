@@ -351,8 +351,8 @@ All gates are calibrated on the validation set (`--target-accuracy-gap 0.03`) an
 Fast and reasoning passes are computed once and cached under `cache/gate_eval/`, then all five gates are swept in parallel via SLURM dependencies:
 
 ```bash
-chmod +x launch_gate_experiments.sh
-./launch_gate_experiments.sh
+chmod +x jobs/launch_gate_experiments.sh
+./jobs/launch_gate_experiments.sh
 ```
 
 This submits:
@@ -360,7 +360,7 @@ This submits:
 2. **`jev_gate_{max_prob,margin,entropy,combo,learned}`** — 5 parallel jobs (`afterok:setup`), each writing to `metrics/gate_<name>/`.
 3. **`jev_collect`** — merges all per-gate CSVs into `metrics/gate_comparison_all.csv`.
 
-*(Alternatively, run all gates sequentially in one job with `sbatch submit_gate_comparison.slurm`, or directly via `python gate_comparison.py --root ... --adapter checkpoints/lora_adapter`.)*
+*(Alternatively, run all gates sequentially in one job with `sbatch jobs/submit_gate_comparison.slurm`, or directly via `python pipeline/gate_comparison.py --root ... --adapter checkpoints/lora_adapter`.)*
 
 ---
 
@@ -389,7 +389,7 @@ pip install torch transformers peft datasets accelerate pandas numpy scikit-lear
 
 ### Smoke Test (~5 minutes, verifies everything works)
 ```bash
-python run_jev_hpc_pipeline.py \
+python pipeline/run_jev_hpc_pipeline.py \
     --smoke-test \
     --root /scratch/$USER/jev_test \
     --base-model Qwen/Qwen3-1.7B
@@ -402,7 +402,7 @@ sbatch submit_hpc.slurm
 
 ### Evaluation Only (Using Existing Trained Adapter)
 ```bash
-python run_jev_hpc_pipeline.py \
+python pipeline/run_jev_hpc_pipeline.py \
     --eval-only \
     --root /scratch/$USER/jev_escalation \
     --base-model Qwen/Qwen3-1.7B \
@@ -432,34 +432,26 @@ python run_jev_hpc_pipeline.py \
 
 ## File Reference
 
-```
-DL_jev/
-├── run_jev_hpc_pipeline.py        # Complete standalone pipeline (LoRA training + online gated eval)
-├── submit_hpc.slurm               # SLURM batch submission script for main pipeline
-├── gate_comparison.py             # Multi-gate evaluation script (max_prob, margin, entropy, combo, learned)
-├── launch_gate_experiments.sh     # SLURM dependency-chain launcher for parallel gate experiments
-├── submit_gate_comparison.slurm   # Single-job SLURM script for gate comparison
-├── README.md                      # This file
-├── final_table.csv                # Per-task benchmark results table
-├── efficiency.json                # Detailed metrics including gate calibration and overall results
-└── hpc_efficiency_measurement.py  # Earlier analysis script (reference only, not used in this run)
-
-/scratch/shreya.khanna.ug24/jev_escalation/   (on HPC cluster)
-├── data/
-│   ├── splits.json                       # Curated benchmark splits (main pipeline)
-│   └── splits_gate.json                  # Consistent 500-train / 80-20 val-test splits (gate comparison)
-├── traces/train_traces.json              # 1,500 teacher reasoning traces
-├── checkpoints/lora_adapter/             # Trained LoRA adapter weights (~70 MB)
-├── cache/
-│   ├── eval/                             # Main pipeline validation & test caches
-│   └── gate_eval/                        # Cached fast/reasoning passes for gate comparison
-└── metrics/
-    ├── final_table.csv                   # Main pipeline per-task table
-    ├── efficiency.json                   # Main pipeline metrics JSON
-    ├── gate_comparison_all.csv           # Merged comparison table across all 5 gates
-    └── gate_<name>/gate_comparison.json  # Per-gate detailed metrics & per-task breakdown
+```text
+Shreya/
+├── README.md
+├── pipeline/
+│   ├── run_jev_hpc_pipeline.py    # LoRA training and online gated evaluation
+│   └── gate_comparison.py         # Five-gate comparison
+├── jobs/
+│   ├── launch_gate_experiments.sh  # Parallel SLURM dependency-chain launcher
+│   └── submit_gate_comparison.slurm# Single-job gate-comparison launcher
+├── baseline/
+│   ├── final_table.csv             # Original per-task benchmark table
+│   └── efficiency.json             # Original calibration and efficiency metrics
+├── docs/
+│   └── lora_merged_v_unmerged.md  # Merged versus unmerged report
+└── gate_comparison/
+    ├── shared/splits_gate.json     # Shared comparison split
+    └── runs/                       # Archived outputs, caches, and logs
 ```
 
+The HPC output root uses the same logical separation: `data/` and `cache/` hold inputs and prediction caches, `checkpoints/` holds the adapter, and `metrics/` holds the generated summaries.
 ---
 
 ## Summary

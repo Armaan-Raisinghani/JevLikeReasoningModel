@@ -27,7 +27,7 @@ set -euo pipefail
 ROOT="/scratch/${USER}/jev_escalation"
 BASE_MODEL="Qwen/Qwen3-1.7B"
 ADAPTER="checkpoints/lora_adapter"               # relative to ROOT; same as job 15006
-SCRIPT_DIR="$(dirname "$(realpath "$0")")"
+SCRIPT_DIR="$(realpath "$(dirname "$(realpath "$0")")/../pipeline")"
 PYTHON="/scratch/${USER}/myenv/bin/python"        # same python binary as job 15006
 PARTITION="rtx"                                   # --partition=rtx in submit_hpc.slurm
 GRES="gpu:1"                                      # --gres=gpu:1 in submit_hpc.slurm

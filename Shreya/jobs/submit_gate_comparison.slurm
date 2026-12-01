@@ -24,7 +24,7 @@
 ROOT="/scratch/${USER}/jev_escalation"
 BASE_MODEL="Qwen/Qwen3-1.7B"
 ADAPTER="checkpoints/lora_adapter"      # relative to ROOT
-SCRIPT_DIR="$(dirname "$(realpath "$0")")"
+SCRIPT_DIR="$(realpath "$(dirname "$(realpath "$0")")/../pipeline")"
 
 echo "============================================================"
 echo " JEV Gate Comparison"

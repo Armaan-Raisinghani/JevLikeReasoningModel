@@ -5,7 +5,7 @@ Local archive of all inference outputs, SLURM logs, and evaluation results moved
 ## Directory Structure
 
 ```text
-experiments/
+gate_comparison/
 ├── README.md
 ├── shared/
 │   └── splits_gate.json               # Dataset splits (500 train/task, 4 tasks, val=2170, test=540)
@@ -47,7 +47,7 @@ experiments/
 
 - **Base model:** `Qwen/Qwen3-1.7B` (`torch.bfloat16`)
 - **Adapter:** `/scratch/shreya.khanna.ug24/jev_escalation/checkpoints/lora_adapter`
-- **Splits:** `shared/splits_gate.json` (`seed=2026`, `train_per_task=500`, `test_fraction=0.20`, `target_accuracy_gap=0.03`, `max_reason_tokens=256`, `warmup=3`)
+- **Splits:** `gate_comparison/shared/splits_gate.json` (`seed=2026`, `train_per_task=500`, `test_fraction=0.20`, `target_accuracy_gap=0.03`, `max_reason_tokens=256`, `warmup=3`)
 - **Hardware:** `NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb`
 
 ## Results Summary

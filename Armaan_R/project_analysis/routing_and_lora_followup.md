@@ -28,7 +28,7 @@ Each smoke test used 100 questions, so one answer moved the overall score by one
 
 ## Follow-up experiments
 
-Shreya's larger LoRA and validation-selected raw-confidence gate demonstrated a practical routing policy. Her reported test accuracy went from 67.84% fast-only to 71.57% gated and 74.77% always-reason. Her test had a different task mix, so the next experiments compared models on a shared split. [Shreya's results](../../Shreya/efficiency.json)
+Shreya's larger LoRA and validation-selected raw-confidence gate demonstrated a practical routing policy. Her reported test accuracy went from 67.84% fast-only to 71.57% gated and 74.77% always-reason. Her test had a different task mix, so the next experiments compared models on a shared split. [Shreya's results](../../Shreya/baseline/efficiency.json)
 
 1. **Frozen Qwen with confidence routing.** Job 17248 used 400 validation and 500 test questions. Raw confidence improved accuracy from 57.6% fast-only to **65.4% gated** at **1.032 s per question** and **27.8% escalation**. Always-reason reached 70.8% at 3.679 s. The learned gate's budget point reached 65.8% at 1.519 s, two more correct answers for 0.487 s more mean latency. [Frozen metrics](../jev_efficiency_results/17248/routing_results.json)
 2. **Larger LoRA with both gates.** Job 17562 evaluated an adapter trained for two epochs on **1,080 direct-answer examples and 1,500 accepted traces**. Both gates were refit on the adapter's validation outputs and evaluated on the same test questions. Fast-only improved to **62.6% (+5.0 points)** and always-reason to **71.8% (+1.0 point)**. The raw-confidence budget point reached **69.2% at 1.901 s**. The learned budget point reached 65.8% at 1.165 s with 18.8% escalation, but its p95 was 6.144 s. Unmerged LoRA took 6.501 s to always reason with the same 256 generated tokens as frozen. [LoRA metrics](../jev_efficiency_results/17562/routing_results.json) · [Training configuration](../jev_efficiency_results/17562/run_config.json)
@@ -59,7 +59,7 @@ The Armaan runs give each task 20% weight. Shreya's original test gives word mat
 | Armaan unmerged LoRA | 62.60% | 69.20% | 71.80% | 28.80% | 73.7 | 1.786 s |
 | **Armaan merged LoRA** | **62.00%** | **70.00%** | **73.80%** | **29.00%** | **74.2** | **1.015 s** |
 
-With equal task weights, merged LoRA and Shreya's system are within half a point on gated and always-reason accuracy. Shreya retains a 1.52-point fast-only lead and escalates fewer questions. The merged run recorded a lower mean latency. Different test questions, independently fitted thresholds, and separate timing runs limit what can be inferred across these two evaluations. The same-GPU frozen, unmerged, and merged runs provide the direct comparison. [Shreya's per-task results](../../Shreya/final_table.csv) · [Same-GPU results](../jev_efficiency_results/17764/merged_lora_results.json)
+With equal task weights, merged LoRA and Shreya's system are within half a point on gated and always-reason accuracy. Shreya retains a 1.52-point fast-only lead and escalates fewer questions. The merged run recorded a lower mean latency. Different test questions, independently fitted thresholds, and separate timing runs limit what can be inferred across these two evaluations. The same-GPU frozen, unmerged, and merged runs provide the direct comparison. [Shreya's per-task results](../../Shreya/baseline/final_table.csv) · [Same-GPU results](../jev_efficiency_results/17764/merged_lora_results.json)
 
 ## Presentation takeaway
 
