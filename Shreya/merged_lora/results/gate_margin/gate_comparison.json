@@ -1,0 +1,146 @@
+{
+  "margin": {
+    "calibration": {
+      "threshold": 0.46,
+      "val_reasoning_acc": 0.7631336405529954,
+      "val_gated_acc": 0.7331797235023041,
+      "val_escalation_rate": 0.09769585253456221
+    },
+    "test": {
+      "n": 537,
+      "accuracy": 0.707635009310987,
+      "ece": 0.2529307665438625,
+      "nll": 1.605057369694821,
+      "brier": 0.5284363705825367,
+      "avg_tokens": 27.1731843575419,
+      "avg_seconds": 0.42218721429258066,
+      "p50_seconds": 0.01718079694546759,
+      "p95_seconds": 3.8294330569915473,
+      "avg_forward_calls": 28.279329608938546,
+      "escalation_rate": 0.10614525139664804,
+      "reasoning_call_reduction": 0.8938547486033519
+    },
+    "per_task": [
+      {
+        "task": "sentiment",
+        "n": 171,
+        "accuracy": 0.9181286549707602,
+        "ece": 0.07740008796167655,
+        "nll": 0.44480796104991494,
+        "brier": 0.15270522464674743,
+        "avg_tokens": 0.0,
+        "avg_seconds": 0.016456638288558922,
+        "p50_seconds": 0.016346927965059876,
+        "p95_seconds": 0.017291949479840696,
+        "avg_forward_calls": 1.0,
+        "escalation_rate": 0.0,
+        "reasoning_call_reduction": 1.0
+      },
+      {
+        "task": "inference",
+        "n": 200,
+        "accuracy": 0.605,
+        "ece": 0.359874351322651,
+        "nll": 2.1959107053350304,
+        "brier": 0.7404228616915851,
+        "avg_tokens": 23.04,
+        "avg_seconds": 0.36318409389583395,
+        "p50_seconds": 0.017416272487025708,
+        "p95_seconds": 3.8096820986655073,
+        "avg_forward_calls": 24.13,
+        "escalation_rate": 0.09,
+        "reasoning_call_reduction": 0.91
+      },
+      {
+        "task": "science questions",
+        "n": 59,
+        "accuracy": 0.7966101694915254,
+        "ece": 0.18742255740246527,
+        "nll": 1.4283671271640686,
+        "brier": 0.3877958186825654,
+        "avg_tokens": 17.35593220338983,
+        "avg_seconds": 0.27490542763331116,
+        "p50_seconds": 0.017937449039891362,
+        "p95_seconds": 3.7642239664914086,
+        "avg_forward_calls": 18.423728813559322,
+        "escalation_rate": 0.06779661016949153,
+        "reasoning_call_reduction": 0.9322033898305084
+      },
+      {
+        "task": "general knowledge",
+        "n": 57,
+        "accuracy": 0.5789473684210527,
+        "ece": 0.3594058323324773,
+        "nll": 2.4696841245295107,
+        "brier": 0.7535015148731653,
+        "avg_tokens": 49.40350877192982,
+        "avg_seconds": 0.7592783374282973,
+        "p50_seconds": 0.018314348068088293,
+        "p95_seconds": 3.9180646194145083,
+        "avg_forward_calls": 50.59649122807018,
+        "escalation_rate": 0.19298245614035087,
+        "reasoning_call_reduction": 0.8070175438596492
+      },
+      {
+        "task": "word math",
+        "n": 50,
+        "accuracy": 0.44,
+        "ece": 0.3813894599676132,
+        "nll": 2.4325169903743036,
+        "brier": 0.8748725119973928,
+        "avg_tokens": 122.88,
+        "avg_seconds": 1.8353068936965429,
+        "p50_seconds": 0.01945422845892608,
+        "p95_seconds": 3.8663710203778465,
+        "avg_forward_calls": 124.36,
+        "escalation_rate": 0.48,
+        "reasoning_call_reduction": 0.52
+      },
+      {
+        "task": "overall",
+        "n": 537,
+        "accuracy": 0.707635009310987,
+        "ece": 0.2529307665438625,
+        "nll": 1.605057369694821,
+        "brier": 0.5284363705825367,
+        "avg_tokens": 27.1731843575419,
+        "avg_seconds": 0.42218721429258066,
+        "p50_seconds": 0.01718079694546759,
+        "p95_seconds": 3.8294330569915473,
+        "avg_forward_calls": 28.279329608938546,
+        "escalation_rate": 0.10614525139664804,
+        "reasoning_call_reduction": 0.8938547486033519
+      }
+    ]
+  },
+  "_baselines": {
+    "fast_only": {
+      "n": 537,
+      "accuracy": 0.6890130353817505,
+      "ece": 0.23330165015696597,
+      "nll": 1.2760330588146562,
+      "brier": 0.5069541925172586,
+      "avg_tokens": 0.0,
+      "avg_seconds": 0.017701015986972168,
+      "p50_seconds": 0.017126595019362867,
+      "p95_seconds": 0.02303693746216595,
+      "avg_forward_calls": 1.0,
+      "escalation_rate": 0.0,
+      "reasoning_call_reduction": 1.0
+    },
+    "always_reason": {
+      "n": 537,
+      "accuracy": 0.7188081936685289,
+      "ece": 0.2658775870027489,
+      "nll": 2.7359434979740422,
+      "brier": 0.537502529163098,
+      "avg_tokens": 256.0,
+      "avg_seconds": 3.831127505476961,
+      "p50_seconds": 3.8218005469534546,
+      "p95_seconds": 3.9748538923915477,
+      "avg_forward_calls": 258.0,
+      "escalation_rate": 1.0,
+      "reasoning_call_reduction": 0.0
+    }
+  }
+}

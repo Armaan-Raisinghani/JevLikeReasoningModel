@@ -1,0 +1,2 @@
+gate,accuracy,accuracy_vs_fast,accuracy_vs_reason,avg_latency_s,speedup_vs_reason,escalation_rate,avg_tokens,val_esc_rate,ece,nll,brier
+margin,0.7076,+0.0186,-0.0112,0.4222,9.07x,0.1061,27.2,0.0977,0.2529,1.6051,0.5284

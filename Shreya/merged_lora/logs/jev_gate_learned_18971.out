@@ -1,0 +1,40 @@
+[gate:learned] Starting...
+================================================================================
+JEV GATE COMPARISON EXPERIMENT
+  Root:         /scratch/shreya.khanna.ug24/jev_escalation
+  Base model:   Qwen/Qwen3-1.7B
+  Adapter:      checkpoints/lora_adapter
+  Gates:        ['learned']
+  Train/task:   500  (4 tasks, no word math)
+  Test fraction:20% of val/test pool
+  Accuracy gap: 3.00%
+  Device:       CPU
+================================================================================
+
+[Data] Loading existing gate splits from /scratch/shreya.khanna.ug24/jev_escalation/data/splits_gate.json
+[Eval] val=2170, test=540
+[Cache] Loaded val_fast from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/val_fast.json
+[Cache] Loaded val_reason from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/val_reason.json
+[Cache] Loaded test_fast from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/test_fast.json
+[Cache] Loaded test_reason_tails from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/test_reason_tails.json
+
+[Gates] Calibrating and evaluating gates...
+
+── Gate: learned (logistic regression) ──
+  [LearnedGate] scikit-learn not found; using pure-NumPy logistic regression.
+   τ = 0.800  val_esc=9.08%
+
+[Results] JSON saved to /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_learned/gate_comparison.json
+
+====================================================================================================
+GATE COMPARISON SUMMARY
+  Baselines — fast_only: acc=0.6890, lat=0.018s  |  always_reason: acc=0.7188, lat=3.831s
+====================================================================================================
+gate     accuracy  accuracy_vs_fast  accuracy_vs_reason  avg_latency_s  speedup_vs_reason  escalation_rate  avg_tokens  val_esc_rate  ece     nll     brier 
+-------  --------  ----------------  ------------------  -------------  -----------------  ---------------  ----------  ------------  ------  ------  ------
+learned  0.7132    +0.0242           -0.0056             0.3798         10.09x             0.0950           24.3        0.0908        0.2327  1.3207  0.4923
+====================================================================================================
+[Results] CSV saved to /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_learned/gate_comparison.csv
+
+[Done]
+[gate:learned] Done. Results in /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_learned/

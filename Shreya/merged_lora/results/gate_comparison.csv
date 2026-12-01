@@ -1,0 +1,2 @@
+gate,accuracy,accuracy_vs_fast,accuracy_vs_reason,avg_latency_s,speedup_vs_reason,escalation_rate,avg_tokens,val_esc_rate,ece,nll,brier
+max_prob,0.7039,+0.0149,-0.0149,0.4148,9.24x,0.1043,26.7,0.0977,0.2562,1.6093,0.5321

@@ -1,0 +1,39 @@
+[gate:max_prob] Starting...
+================================================================================
+JEV GATE COMPARISON EXPERIMENT
+  Root:         /scratch/shreya.khanna.ug24/jev_escalation
+  Base model:   Qwen/Qwen3-1.7B
+  Adapter:      checkpoints/lora_adapter
+  Gates:        ['max_prob']
+  Train/task:   500  (4 tasks, no word math)
+  Test fraction:20% of val/test pool
+  Accuracy gap: 3.00%
+  Device:       CPU
+================================================================================
+
+[Data] Loading existing gate splits from /scratch/shreya.khanna.ug24/jev_escalation/data/splits_gate.json
+[Eval] val=2170, test=540
+[Cache] Loaded val_fast from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/val_fast.json
+[Cache] Loaded val_reason from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/val_reason.json
+[Cache] Loaded test_fast from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/test_fast.json
+[Cache] Loaded test_reason_tails from /scratch/shreya.khanna.ug24/jev_escalation/cache/gate_eval/test_reason_tails.json
+
+[Gates] Calibrating and evaluating gates...
+
+── Gate: max_prob ──
+   τ = 0.670  val_esc=9.77%
+
+[Results] JSON saved to /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_max_prob/gate_comparison.json
+
+====================================================================================================
+GATE COMPARISON SUMMARY
+  Baselines — fast_only: acc=0.6890, lat=0.018s  |  always_reason: acc=0.7188, lat=3.831s
+====================================================================================================
+gate      accuracy  accuracy_vs_fast  accuracy_vs_reason  avg_latency_s  speedup_vs_reason  escalation_rate  avg_tokens  val_esc_rate  ece     nll     brier 
+--------  --------  ----------------  ------------------  -------------  -----------------  ---------------  ----------  ------------  ------  ------  ------
+max_prob  0.7039    +0.0149           -0.0149             0.4148         9.24x              0.1043           26.7        0.0977        0.2562  1.6093  0.5321
+====================================================================================================
+[Results] CSV saved to /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_max_prob/gate_comparison.csv
+
+[Done]
+[gate:max_prob] Done. Results in /scratch/shreya.khanna.ug24/jev_escalation/metrics/gate_max_prob/
