@@ -47,3 +47,19 @@ From `results/threshold_eval_detailed.csv` (`learned_gate_val_tau` and `confiden
   - **Config D (`T_fast = 3.516`)**: `2 / 74` confidently wrong (`2.70%` share; `0.80%` overall), `0.0%` caught (`0 / 2` escalated at `τ*`).
   - **Config E (`T_fast = 3.580`)**: `2 / 69` confidently wrong (`2.90%` share; `0.80%` overall), `0.0%` caught (`0 / 2` escalated at `τ*`).
 - Across `overall_all_5` (`n = 1,250`), confidently wrong fast predictions therefore account for `0.00%–0.24%` (`0–3 / 1,250`) of all queries and `0.00%–2.90%` of `≥ 0.95`-confident queries, remaining unescalated at the chosen operating thresholds.
+
+---
+
+## 5. Summary Comparison: Learned Gate vs. Confidence Gate (Recall, Precision, Accuracy)
+
+Comparing the **Learned Gate (`L`)** against the **Confidence Gate (`C`)** at both validation-selected `τ*` and a matched `20%` escalation budget (from `results/threshold_eval_detailed.csv`, `results/matched_escalation_global.csv`, and `results/matched_escalation_per_task.csv`):
+
+| Config | Target Slice (`true_rescues`) | Recall @ `τ*` (`L` vs `C`) | Recall @ 20% (`L` vs `C`) | Precision @ `τ*` (`L` vs `C`) | Precision @ 20% (`L` vs `C`) | Task Acc @ `τ*` (`L` vs `C`) | Task Acc @ 20% (`L` vs `C`) | Gate Acc @ `τ*` (`L` vs `C`) | Gate Acc @ 20% (`L` vs `C`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **A (All 4)** | Overall (`n=1,250`, `205`) | 0.2488 vs **0.7024** | 0.4195 vs **0.4927** | **0.4146** vs 0.3487 | 0.3440 vs **0.4040** | 0.6608 vs **0.7120** | 0.6752 vs **0.6920** | **0.8192** vs 0.7360 | 0.7736 vs **0.7976** |
+| **A (All 4)** | Seen 4 Tasks (`n=1,000`, `96`) | 0.3229 vs **0.3958** | **0.5625** vs 0.4896 | **0.4247** vs 0.2184 | **0.2700** vs 0.2350 | **0.7430** vs 0.7400 | **0.7530** vs 0.7470 | **0.8930** vs 0.8060 | **0.8120** vs 0.7980 |
+| **B (`-sentiment`)** | `sentiment` [excl] (`n=250`, `5`) | 0.2000 vs **0.4000** | 0.4000 vs **1.0000** | 0.3333 vs **0.4000** | 0.0400 vs **0.1000** | 0.9360 vs **0.9400** | 0.9400 vs **0.9520** | 0.9760 vs 0.9760 | 0.7960 vs **0.8200** |
+| **C (`-inference`)** | `inference` [excl] (`n=250`, `50`) | 0.0000 vs **0.0200** | **0.3400** vs 0.2200 | 0.0000 vs **0.0833** | **0.3400** vs 0.2200 | **0.5560** vs 0.5520 | **0.5960** vs 0.5680 | **0.8000** vs 0.7600 | **0.7360** vs 0.6880 |
+| **D (`-science`)** | `science questions` [excl] (`n=250`, `17`) | 0.0588 vs **0.5882** | 0.5882 vs **0.6471** | **0.2500** vs 0.2083 | 0.2000 vs **0.2200** | 0.8360 vs **0.8600** | 0.8600 vs **0.8640** | **0.9240** vs 0.8200 | 0.8120 vs **0.8200** |
+| **E (`-gen. know.`)** | `general knowledge` [excl] (`n=250`, `24`) | 0.6250 vs **0.7083** | 0.2917 vs **0.5000** | 0.1500 vs **0.2024** | 0.1400 vs **0.2400** | 0.5880 vs **0.6000** | 0.5800 vs **0.5960** | 0.6240 vs **0.7040** | 0.7600 vs **0.8000** |
+| **A (All 4)** | `word math` [held-out] (`n=250`, `109`) | 0.1835 vs **0.9725** | 0.1835 vs **0.1927** | 0.4000 vs **0.4435** | 0.4000 vs **0.4200** | 0.3320 vs **0.6000** | **0.3320** vs 0.3200 | **0.5240** vs 0.4560 | 0.5240 vs **0.5320** |
