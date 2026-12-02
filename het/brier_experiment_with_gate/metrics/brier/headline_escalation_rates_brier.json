@@ -1,0 +1,26 @@
+{
+  "sentiment": {
+    "within_1_point_rate": 0.0,
+    "within_3_point_rate": 0.0
+  },
+  "inference": {
+    "within_1_point_rate": 0.592,
+    "within_3_point_rate": 0.38
+  },
+  "science questions": {
+    "within_1_point_rate": 0.1,
+    "within_3_point_rate": 0.02
+  },
+  "general knowledge": {
+    "within_1_point_rate": 0.232,
+    "within_3_point_rate": 0.06
+  },
+  "word math": {
+    "within_1_point_rate": 0.94,
+    "within_3_point_rate": 0.9
+  },
+  "overall": {
+    "within_1_point_rate": 0.4,
+    "within_3_point_rate": 0.26
+  }
+}

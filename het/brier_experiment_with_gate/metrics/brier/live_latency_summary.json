@@ -1,0 +1,62 @@
+{
+  "thresholds_selected_on_seen_validation": {
+    "confidence_threshold": 0.37,
+    "learned_threshold": 0.99,
+    "target_gap_points": 1
+  },
+  "warmup_examples_excluded": 3,
+  "summary": {
+    "fast_only": {
+      "accuracy": 0.6295108259823576,
+      "ece": 0.07869172525590663,
+      "nll": 0.8799562748858103,
+      "brier": 0.4606116132131148,
+      "n": 1247,
+      "escalation_rate": 0.0,
+      "avg_latency_seconds": 0.03238518517905041,
+      "median_latency_seconds": 0.03201621025800705,
+      "p95_latency_seconds": 0.03396762809716165,
+      "avg_generated_tokens": 0.0,
+      "avg_forward_calls": 1.0
+    },
+    "confidence_gate": {
+      "accuracy": 0.7305533279871692,
+      "ece": 0.04516987354949578,
+      "nll": 0.7470568761047954,
+      "brier": 0.3876649988352237,
+      "n": 1247,
+      "escalation_rate": 0.37209302325581395,
+      "avg_latency_seconds": 2.7339951971182845,
+      "median_latency_seconds": 0.033257592003792524,
+      "p95_latency_seconds": 7.44714875263162,
+      "avg_generated_tokens": 95.25581395348837,
+      "avg_forward_calls": 1.372093023255814
+    },
+    "learned_gate": {
+      "accuracy": 0.6327185244587009,
+      "ece": 0.07801142622004306,
+      "nll": 0.8765761640487447,
+      "brier": 0.45878058994175897,
+      "n": 1247,
+      "escalation_rate": 0.009623095429029671,
+      "avg_latency_seconds": 0.10320822389739616,
+      "median_latency_seconds": 0.032546290662139654,
+      "p95_latency_seconds": 0.03494389173574746,
+      "avg_generated_tokens": 2.463512429831596,
+      "avg_forward_calls": 1.0096230954290297
+    },
+    "reasoning_only": {
+      "accuracy": 0.7424,
+      "ece": 0.03255221708693735,
+      "nll": 0.7582230724335385,
+      "brier": 0.3863054800347632,
+      "n": 1247,
+      "escalation_rate": 1.0,
+      "avg_latency_seconds": 7.340586403866896,
+      "median_latency_seconds": 7.324184555094689,
+      "p95_latency_seconds": 7.515154194366187,
+      "avg_generated_tokens": 256.0,
+      "avg_forward_calls": 1.0
+    }
+  }
+}

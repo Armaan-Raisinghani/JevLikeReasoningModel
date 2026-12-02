@@ -1,0 +1,30 @@
+{
+  "base_model_requested": "Qwen/Qwen3-1.7B",
+  "model_loaded": "Qwen/Qwen3-1.7B",
+  "seed": 2026,
+  "epochs": 2,
+  "learning_rate": 0.0002,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "batch_size": 1,
+  "gradient_accumulation": 8,
+  "max_seq_len": 1024,
+  "brier_weight": 1.0,
+  "train_examples": 2000,
+  "accepted_teacher_traces": 345,
+  "training_rows_including_trace_augments": 2345,
+  "validation_examples": 750,
+  "test_examples": 1250,
+  "python": "3.13.5",
+  "torch": "2.11.0+cu128",
+  "torch_cuda_build": "12.8",
+  "transformers": "5.22.2",
+  "peft": "0.21.2",
+  "datasets": "5.2.0",
+  "device": "cuda",
+  "temperatures": {
+    "fast": 3.352636978779707,
+    "reasoning": 5.667781366659516
+  }
+}
