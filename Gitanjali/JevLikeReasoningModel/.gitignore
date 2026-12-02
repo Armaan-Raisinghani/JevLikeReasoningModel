@@ -28,4 +28,4 @@ pytorch_model*.bin
 *.gguf
 
 # Large generated inference dumps; other JSON files remain trackable
-**/predictions/*.json
+

@@ -1,0 +1,104 @@
+{
+  "sentiment": {
+    "n": 250,
+    "fast": {
+      "accuracy": 0.94,
+      "ece": 0.039996739274154765,
+      "nll": 0.19004941178153625,
+      "brier": 0.09647763413735262
+    },
+    "reasoning": {
+      "accuracy": 0.94,
+      "ece": 0.058683504185146056,
+      "nll": 0.2346285466335387,
+      "brier": 0.1142190416253782
+    },
+    "confident_fast_count": 26,
+    "confident_wrong_fast_share": 0.0
+  },
+  "inference": {
+    "n": 250,
+    "fast": {
+      "accuracy": 0.548,
+      "ece": 0.14425668187252702,
+      "nll": 0.987669182641956,
+      "brier": 0.5880824467557463
+    },
+    "reasoning": {
+      "accuracy": 0.664,
+      "ece": 0.10806847214785645,
+      "nll": 0.8924731244309342,
+      "brier": 0.5126864790654259
+    },
+    "confident_fast_count": 0,
+    "confident_wrong_fast_share": null
+  },
+  "science questions": {
+    "n": 250,
+    "fast": {
+      "accuracy": 0.832,
+      "ece": 0.08530255414863576,
+      "nll": 0.5098841441798229,
+      "brier": 0.24997557531388398
+    },
+    "reasoning": {
+      "accuracy": 0.868,
+      "ece": 0.13617917372206453,
+      "nll": 0.5607601416116195,
+      "brier": 0.25533335255906014
+    },
+    "confident_fast_count": 0,
+    "confident_wrong_fast_share": null
+  },
+  "general knowledge": {
+    "n": 250,
+    "fast": {
+      "accuracy": 0.56,
+      "ece": 0.08308428645683535,
+      "nll": 1.0537082052686928,
+      "brier": 0.5542190929629062
+    },
+    "reasoning": {
+      "accuracy": 0.608,
+      "ece": 0.0850990379003339,
+      "nll": 1.067595764813911,
+      "brier": 0.5587014655181808
+    },
+    "confident_fast_count": 0,
+    "confident_wrong_fast_share": null
+  },
+  "word math": {
+    "n": 250,
+    "fast": {
+      "accuracy": 0.272,
+      "ece": 0.11441874300543721,
+      "nll": 1.6486064615586606,
+      "brier": 0.8088521765663281
+    },
+    "reasoning": {
+      "accuracy": 0.632,
+      "ece": 0.15719443051099372,
+      "nll": 1.035657784677689,
+      "brier": 0.49058706140577146
+    },
+    "confident_fast_count": 0,
+    "confident_wrong_fast_share": null
+  },
+  "overall": {
+    "n": 1250,
+    "fast": {
+      "accuracy": 0.6304,
+      "ece": 0.07863800664440755,
+      "nll": 0.8779834810861338,
+      "brier": 0.4595213851472434
+    },
+    "reasoning": {
+      "accuracy": 0.7424,
+      "ece": 0.03255221708693735,
+      "nll": 0.7582230724335385,
+      "brier": 0.3863054800347632
+    },
+    "confident_fast_count": 26,
+    "confident_wrong_fast_share": 0.0
+  }
+}
